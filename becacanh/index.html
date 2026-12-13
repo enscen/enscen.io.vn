@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bể Cá Ảo ASCII - Holographic Desk Aquarium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan-glow: #38f6ff;
+      --green-glow: #4ade80;
+      --purple-edge: rgba(192, 132, 252, 0.35);
+      --cyan-edge: rgba(56, 246, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0d12;
+      color: #e2e8f0;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Ambient dark cozy desk background with soft bokeh lights */
+    .desk-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(147, 51, 234, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 82% 28%, rgba(22, 101, 52, 0.20) 0%, transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(15, 23, 42, 0.95) 0%, #07080b 75%);
+      transition: opacity 0.6s ease;
+    }
+
+    /* Subtle desk surface plane */
+    .desk-surface {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36vh;
+      background: linear-gradient(180deg, rgba(16, 18, 24, 0.4) 0%, rgba(10, 11, 15, 0.98) 35%, #060709 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    /* 3D Perspective Stage */
+    .stage-wrapper {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Acrylic Prism Toy Assembly */
+    .prism-assembly {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, width 0.5s ease, height 0.5s ease;
+    }
+
+    /* The Thick Glass Acrylic Block */
+    .acrylic-block {
+      position: relative;
+      width: min(92vw, 680px);
+      height: min(56vh, 470px);
+      border-radius: 12px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.09) 0%,
+        rgba(18, 24, 34, 0.55) 25%,
+        rgba(10, 14, 20, 0.78) 80%,
+        rgba(56, 246, 255, 0.07) 100%
+      );
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      /* Thick beveled glass walls */
+      box-shadow:
+        /* Outer ambient glow */
+        0 20px 50px rgba(0, 0, 0, 0.85),
+        -12px 0 30px rgba(168, 85, 247, 0.14),
+        12px 0 30px rgba(56, 246, 255, 0.14),
+        /* Inner glass thickness bevels */
+        inset 0 0 0 2px rgba(255, 255, 255, 0.24),
+        inset 10px 0 14px -6px rgba(192, 132, 252, 0.35),
+        inset -10px 0 14px -6px rgba(56, 246, 255, 0.35),
+        inset 0 10px 16px -6px rgba(255, 255, 255, 0.3),
+        inset 0 -10px 18px -6px rgba(74, 222, 128, 0.2);
+      overflow: hidden;
+      cursor: crosshair;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Top glass thickness rim illusion */
+    .acrylic-top-rim {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Left & Right thick acrylic wall refraction bars */
+    .acrylic-side-left {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 12px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(192, 132, 252, 0.12) 60%, transparent);
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .acrylic-side-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 12px;
+      background: linear-gradient(270deg, rgba(255, 255, 255, 0.22), rgba(56, 246, 255, 0.12) 60%, transparent);
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Diagonal glossy glass reflection */
+    .glass-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.11) 0%,
+        rgba(255, 255, 255, 0.03) 34%,
+        transparent 35%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    /* Matte Black Pedestal Base (Inspired by Nikola Toy) */
+    .pedestal-base {
+      position: relative;
+      width: min(95vw, 730px);
+      margin-top: -12px;
+      padding: 16px 20px 14px;
+      border-radius: 16px 16px 20px 20px;
+      background: linear-gradient(180deg, #23262f 0%, #15171d 18%, #0d0e12 100%);
+      box-shadow:
+        0 28px 50px rgba(0, 0, 0, 0.92),
+        inset 0 1px 1px rgba(255, 255, 255, 0.16),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Recessed slot where the acrylic block sits */
+    .pedestal-slot {
+      position: absolute;
+      top: -6px;
+      width: 90%;
+      height: 10px;
+      background: #08090c;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.9),
+        0 0 12px rgba(74, 222, 128, 0.18),
+        0 0 16px rgba(56, 246, 255, 0.15);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Embossed Brand Engraving on Base */
+    .brand-emboss {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.14);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 -1px 1px rgba(0, 0, 0, 0.9);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Fullscreen Mode Overrides */
+    body.fullscreen-mode .desk-bg,
+    body.fullscreen-mode .desk-surface,
+    body.fullscreen-mode .acrylic-top-rim,
+    body.fullscreen-mode .acrylic-side-left,
+    body.fullscreen-mode .acrylic-side-right,
+    body.fullscreen-mode .glass-sheen,
+    body.fullscreen-mode .pedestal-slot,
+    body.fullscreen-mode .brand-emboss {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.fullscreen-mode .stage-wrapper {
+      padding: 0;
+    }
+
+    body.fullscreen-mode .prism-assembly {
+      width: 100vw;
+      height: 100dvh;
+      transform: none !important;
+    }
+
+    body.fullscreen-mode .acrylic-block {
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+      background: radial-gradient(circle at 50% 45%, #0c141d 0%, #05080c 100%);
+      box-shadow: none;
+    }
+
+    body.fullscreen-mode .pedestal-base {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: auto;
+      max-width: 94vw;
+      margin-top: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(15, 19, 26, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 246, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Canvas */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tactile Control Buttons */
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      color: #38f6ff;
+      border-color: rgba(56, 246, 255, 0.4);
+      background: rgba(56, 246, 255, 0.09);
+      box-shadow: 0 0 12px rgba(56, 246, 255, 0.2);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-btn.active {
+      color: #38f6ff;
+      border-color: rgba(56, 246, 255, 0.5);
+      background: rgba(56, 246, 255, 0.14);
+      box-shadow: 0 0 14px rgba(56, 246, 255, 0.25);
+    }
+
+    /* Subtle Toast Message */
+    .toast-pill {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(15, 23, 34, 0.85);
+      border: 1px solid rgba(56, 246, 255, 0.35);
+      color: #7dd3fc;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: 'Fira Code', monospace;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Fish Inspector HUD Card (positioned cleanly below control buttons on the pedestal) */
+    .fish-hud {
+      width: 100%;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(8, 13, 20, 0.65);
+      border: 1px solid rgba(56, 246, 255, 0.18);
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: #cffafe;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    body.fullscreen-mode .fish-hud {
+      display: none;
+    }
+
+    .xp-track {
+      width: 68px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38f6ff, #4ade80);
+      box-shadow: 0 0 8px #38f6ff;
+      transition: width 0.25s ease;
+    }
+
+    /* Fish Customization Row */
+    .custom-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 34, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+    }
+
+    body.fullscreen-mode .custom-bar {
+      display: none;
+    }
+
+    .name-input {
+      background: rgba(5, 8, 13, 0.75);
+      border: 1px solid rgba(56, 246, 255, 0.25);
+      border-radius: 7px;
+      padding: 4px 8px;
+      color: #e0f2fe;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      width: 108px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .name-input:focus {
+      border-color: #38f6ff;
+      box-shadow: 0 0 8px rgba(56, 246, 255, 0.25);
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-dot:hover,
+    .color-dot.active {
+      transform: scale(1.22);
+      border-color: #ffffff;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .eye-chip {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .eye-chip.active,
+    .eye-chip:hover {
+      background: rgba(56, 246, 255, 0.18);
+      border-color: rgba(56, 246, 255, 0.5);
+      color: #38f6ff;
+    }
+
+    /* Transfer Modal Overlay */
+    .transfer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 13, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 16px;
+    }
+
+    .transfer-modal.open {
+      display: flex;
+    }
+
+    .transfer-card {
+      width: min(92vw, 380px);
+      background: linear-gradient(180deg, #161b26 0%, #0d1118 100%);
+      border: 1px solid rgba(56, 246, 255, 0.28);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(56, 246, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transfer-textarea {
+      width: 100%;
+      height: 88px;
+      resize: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(6, 9, 14, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #7dd3fc;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      outline: none;
+      user-select: text;
+    }
+
+    .transfer-textarea:focus {
+      border-color: #38f6ff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Desk Environment -->
+  <div class="desk-bg"></div>
+  <div class="desk-surface"></div>
+
+  <!-- Notification Pill -->
+  <div id="toast" class="toast-pill">Chạm vào bể để thả thức ăn</div>
+
+  <!-- Main 3D Stage -->
+  <main class="stage-wrapper" id="stageWrapper">
+    <div class="prism-assembly" id="prismAssembly">
+      
+      <!-- Transparent Acrylic Prism Tank -->
+      <div class="acrylic-block" id="tankContainer" title="Chạm vào bể để thả thức ăn cho cá">
+        <div class="acrylic-top-rim"></div>
+        <div class="acrylic-side-left"></div>
+        <div class="acrylic-side-right"></div>
+        <div class="glass-sheen"></div>
+
+        <canvas id="aquariumCanvas"></canvas>
+      </div>
+
+      <!-- Sleek Matte Black Base -->
+      <div class="pedestal-base">
+        <div class="pedestal-slot"></div>
+
+        <!-- Control Buttons Row -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full">
+          <button id="btnFeed" class="ctrl-btn" title="Thả thức ăn chăm sóc cá hôm nay">
+            <span>✦</span>
+            <span>Cho ăn</span>
+          </button>
+
+          <button id="btnAddFish" class="ctrl-btn" title="Thêm một chú cá bột mới">
+            <span>&gt;&lt;&gt;</span>
+            <span>Thêm cá</span>
+          </button>
+
+          <button id="btnBubbles" class="ctrl-btn active" title="Tăng cường hoặc bật/tắt bong bóng">
+            <span>°oO</span>
+            <span>Bong bóng</span>
+          </button>
+
+          <button id="btnScoop" class="ctrl-btn" title="Đưa vợt vào bể để vớt cá chết">
+            <span>\__/</span>
+            <span>Dọn cá</span>
+          </button>
+
+          <button id="btnTransfer" class="ctrl-btn" title="Xuất hoặc nhập mã bể cá để chuyển sang máy khác">
+            <span>⇄</span>
+            <span>Chuyển máy</span>
+          </button>
+
+          <button id="btnClear" class="ctrl-btn" title="Đặt lại đàn cá về ngày 0">
+            <span>↺</span>
+            <span>Đặt lại</span>
+          </button>
+
+          <button id="btnSound" class="ctrl-btn" title="Bật/Tắt âm thanh bong bóng nước">
+            <span id="soundIcon">🔇</span>
+          </button>
+
+          <button id="btnMode" class="ctrl-btn" title="Chuyển chế độ Lăng kính / Toàn màn hình">
+            <span id="modeIcon">⛶</span>
+          </button>
+        </div>
+
+        <!-- Compact Fish Growth HUD (Below Control Buttons) -->
+        <div class="fish-hud" id="fishHud">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="hudFishSprite" class="text-cyan-300 font-bold">&gt;&lt;o&gt;</span>
+              <span id="hudFishTitle" class="text-[10px] text-slate-300 truncate">Cấp 1 · Cá bột</span>
+            </div>
+            <span id="hudFishSub" class="text-[10px] text-cyan-200/80 truncate">Ngày chăm: 0/10 · Tầng trên</span>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span id="hudFishLvBadge" class="px-1.5 py-0.5 rounded bg-cyan-400/15 border border-cyan-400/30 text-[10px] text-cyan-300">13.5px</span>
+            <div class="xp-track">
+              <div class="xp-fill" id="hudXpFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fish Personalization Bar (Name, Neon Color, Eye Style) -->
+        <div class="custom-bar" id="customBar">
+          <div class="flex items-center gap-1.5">
+            <input id="fishNameInput" type="text" maxlength="14" placeholder="Tên chú cá..." class="name-input" title="Đặt tên riêng cho chú cá đang chọn" />
+          </div>
+          <div class="flex items-center gap-1.5" id="colorPalette">
+            <button type="button" class="color-dot active" data-color="cyan" style="background:#38f6ff;color:#38f6ff" title="Xanh Băng"></button>
+            <button type="button" class="color-dot" data-color="coral" style="background:#fb7185;color:#fb7185" title="Hồng San Hô"></button>
+            <button type="button" class="color-dot" data-color="gold" style="background:#facc15;color:#facc15" title="Vàng Hổ Phách"></button>
+            <button type="button" class="color-dot" data-color="emerald" style="background:#4ade80;color:#4ade80" title="Ngọc Lục Bảo"></button>
+            <button type="button" class="color-dot" data-color="violet" style="background:#c084fc;color:#c084fc" title="Tím Huyền Ảo"></button>
+          </div>
+          <div class="flex items-center gap-1" id="eyeSelector">
+            <button type="button" class="eye-chip active" data-eye="o" title="Mắt tròn">o</button>
+            <button type="button" class="eye-chip" data-eye="º" title="Mắt ngọc">º</button>
+            <button type="button" class="eye-chip" data-eye="^" title="Mắt cười">^</button>
+            <button type="button" class="eye-chip" data-eye="@" title="Mắt xoáy">@</button>
+          </div>
+        </div>
+
+        <!-- Subtle Embossed Label like the Reference Toy -->
+        <div class="brand-emboss" id="careStatusLabel">ASCII AQUARIUM · NGÀY NUÔI 0</div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Transfer / Export-Import Modal -->
+  <div id="transferModal" class="transfer-modal">
+    <div class="transfer-card">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-cyan-300 tracking-wide">⇄ CHUYỂN BỂ CÁ SANG MÁY KHÁC</span>
+        <button id="btnCloseTransfer" class="text-slate-400 hover:text-white text-sm px-1.5">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-300 leading-relaxed">
+        Sao chép <b>Mã bể cá</b> bên dưới gửi sang máy khác (qua Zalo, Messenger, Ghi chú...), sau đó dán vào ô này và bấm <b>Nạp bể cá</b> để tiếp tục nuôi đàn cá của bạn.
+      </p>
+      <textarea id="transferCodeArea" class="transfer-textarea" spellcheck="false" placeholder="Dán mã bể cá tại đây..."></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnCopyCode" class="ctrl-btn">
+          <span>📋</span>
+          <span>Sao chép mã</span>
+        </button>
+        <button id="btnImportCode" class="ctrl-btn active">
+          <span>⬇</span>
+          <span>Nạp bể cá</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BỂ CÁ ẢO ASCII (HOLOGRAPHIC PRISM EDITION)
+     * Mô phỏng chuyển động lướt êm có quán tính, phân tầng độ sâu theo kích cỡ,
+     * và tăng trưởng từ từ theo ngày chăm sóc thực tế (lưu localStorage).
+     */
+
+    const canvas = document.getElementById('aquariumCanvas');
+    const ctx = canvas.getContext('2d');
+    const tankContainer = document.getElementById('tankContainer');
+    const prismAssembly = document.getElementById('prismAssembly');
+    const toastEl = document.getElementById('toast');
+    const careStatusLabel = document.getElementById('careStatusLabel');
+
+    // UI Controls
+    const btnFeed = document.getElementById('btnFeed');
+    const btnAddFish = document.getElementById('btnAddFish');
+    const btnBubbles = document.getElementById('btnBubbles');
+    const btnScoop = document.getElementById('btnScoop');
+    const btnTransfer = document.getElementById('btnTransfer');
+    const btnClear = document.getElementById('btnClear');
+    const btnSound = document.getElementById('btnSound');
+    const soundIcon = document.getElementById('soundIcon');
+    const btnMode = document.getElementById('btnMode');
+    const modeIcon = document.getElementById('modeIcon');
+
+    // Personalization & Transfer Controls
+    const fishNameInput = document.getElementById('fishNameInput');
+    const colorDots = document.querySelectorAll('.color-dot');
+    const eyeChips = document.querySelectorAll('.eye-chip');
+    const transferModal = document.getElementById('transferModal');
+    const btnCloseTransfer = document.getElementById('btnCloseTransfer');
+    const transferCodeArea = document.getElementById('transferCodeArea');
+    const btnCopyCode = document.getElementById('btnCopyCode');
+    const btnImportCode = document.getElementById('btnImportCode');
+
+    const FISH_PALETTES = {
+      cyan: { main: '#67e8f9', glow: '#38f6ff', ghost: 'rgba(56, 246, 255, 0.16)' },
+      coral: { main: '#fda4af', glow: '#fb7185', ghost: 'rgba(251, 113, 133, 0.16)' },
+      gold: { main: '#fef08a', glow: '#facc15', ghost: 'rgba(250, 204, 21, 0.16)' },
+      emerald: { main: '#86efac', glow: '#4ade80', ghost: 'rgba(74, 222, 128, 0.16)' },
+      violet: { main: '#d8b4fe', glow: '#c084fc', ghost: 'rgba(192, 132, 252, 0.16)' }
+    };
+
+    const DEFAULT_FISH_NAMES = ['Bống', 'Milo', 'Nemo', 'Mây', 'Sứa', 'Cốm', 'Mun', 'Bơ'];
+
+    // Fish HUD Elements
+    const fishHud = document.getElementById('fishHud');
+    const hudFishSprite = document.getElementById('hudFishSprite');
+    const hudFishTitle = document.getElementById('hudFishTitle');
+    const hudFishSub = document.getElementById('hudFishSub');
+    const hudFishLvBadge = document.getElementById('hudFishLvBadge');
+    const hudXpFill = document.getElementById('hudXpFill');
+
+    // Persistence & Tank State
+    const STORAGE_KEY = 'ascii_aquarium_care_v1';
+    let width = 320;
+    let height = 360;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let isFullscreen = false;
+    let bubbleMode = 1; // 1: Normal, 2: High, 0: Off
+    let soundEnabled = false;
+    let audioCtx = null;
+    let lastTime = 0;
+
+    // Daily Care Tracking
+    let totalCareDays = 0;
+    let todayFeedsCount = 0;
+    let lastRealDateStr = '';
+    let lastFedTimestamp = Date.now();
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+
+    // Entities
+    let fishes = [];
+    let bottomCleaners = [];
+    let rocks = []; // Decorative hollow ASCII rocks for crabs & shrimp to hide inside
+    let bubbles = [];
+    let seaweeds = [];
+    let foods = [];
+    let wastes = [];
+    let ripples = [];
+    let floatingTexts = [];
+    let hoveredFish = null;
+    let selectedFishId = null;
+
+    // Scoop Net Animation State
+    let scoopNet = {
+      active: false,
+      phase: 'enter', // 'enter' | 'scoop' | 'exit'
+      x: 160,
+      y: -30,
+      timer: 0,
+      caughtCount: 0
+    };
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2400);
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playBubbleSound(freq = 520) {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * 0.75, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.11);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } catch (err) {
+        // Ignore audio errors
+      }
+    }
+
+    function getTodayDateString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function updateCareLabel() {
+      if (careStatusLabel) {
+        careStatusLabel.textContent = `ASCII AQUARIUM · NGÀY NUÔI ${totalCareDays}`;
+      }
+    }
+
+    function saveAquariumState() {
+      try {
+        const data = buildAquariumSnapshot();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function buildAquariumSnapshot() {
+      return {
+        v: 2,
+        totalCareDays,
+        todayFeedsCount,
+        lastRealDateStr,
+        lastFedTimestamp,
+        fishes: fishes.map(f => ({
+          id: f.id,
+          name: f.name,
+          colorKey: f.colorKey,
+          eyeChar: f.eyeChar,
+          xRatio: Number((f.x / Math.max(1, width)).toFixed(3)),
+          yRatio: Number((f.y / Math.max(1, height)).toFixed(3)),
+          dir: f.dir,
+          careDays: f.careDays,
+          fullness: Number(f.fullness.toFixed(2)),
+          isDead: f.isDead,
+          deathReason: f.deathReason
+        })),
+        crabs: bottomCleaners
+          .filter(c => c.type === 'crab')
+          .map(c => ({
+            xRatio: Number((c.x / Math.max(1, width)).toFixed(3)),
+            ageDays: Number((c.ageDays || 0).toFixed(2)),
+            lastBreedDay: Number((c.lastBreedDay ?? -2).toFixed(2)),
+            isDead: Boolean(c.isDead)
+          })),
+        shrimps: bottomCleaners
+          .filter(c => c.type === 'shrimp')
+          .map(s => ({ totalEaten: s.totalEaten }))
+      };
+    }
+
+    function applyAquariumSnapshot(parsed) {
+      if (!parsed || !Array.isArray(parsed.fishes)) {
+        throw new Error('Mã bể cá không hợp lệ');
+      }
+      totalCareDays = Number(parsed.totalCareDays) || 0;
+      todayFeedsCount = Number(parsed.todayFeedsCount) || 0;
+      lastRealDateStr = parsed.lastRealDateStr || getTodayDateString();
+      lastFedTimestamp = Number(parsed.lastFedTimestamp) || Date.now();
+
+      if (lastRealDateStr !== getTodayDateString()) {
+        todayFeedsCount = 0;
+        lastRealDateStr = getTodayDateString();
+      }
+
+      fishes = parsed.fishes.map((fData, idx) => {
+        const fish = new AsciiFish(
+          (fData.xRatio ?? 0.5) * width,
+          (fData.yRatio ?? 0.4) * height,
+          fData.careDays ?? totalCareDays,
+          {
+            id: fData.id,
+            name: fData.name || DEFAULT_FISH_NAMES[idx % DEFAULT_FISH_NAMES.length],
+            colorKey: fData.colorKey || 'cyan',
+            eyeChar: fData.eyeChar || 'o'
+          }
+        );
+        fish.dir = fData.dir === -1 ? -1 : 1;
+        fish.fullness = Number(fData.fullness) || 0;
+        fish.isDead = Boolean(fData.isDead);
+        fish.deathReason = fData.deathReason || '';
+        return fish;
+      });
+
+      if (fishes.length > 0 && !fishes.some(f => f.id === selectedFishId)) {
+        selectedFishId = fishes[0].id;
+      }
+
+      if (Array.isArray(parsed.crabs) && parsed.crabs.length > 0) {
+        const preservedShrimps = bottomCleaners.filter(c => c.type === 'shrimp');
+        const loadedCrabs = parsed.crabs.map(cData => {
+          const crab = new BottomCleaner('crab', (cData.xRatio ?? 0.5) * width, cData.ageDays ?? 0);
+          crab.lastBreedDay = cData.lastBreedDay ?? -2;
+          crab.isDead = Boolean(cData.isDead);
+          return crab;
+        });
+        bottomCleaners = [...loadedCrabs, ...preservedShrimps];
+      }
+
+      if (Array.isArray(parsed.shrimps) && bottomCleaners.length > 0) {
+        const shrimps = bottomCleaners.filter(c => c.type === 'shrimp');
+        parsed.shrimps.forEach((sData, idx) => {
+          if (shrimps[idx]) {
+            shrimps[idx].totalEaten = Number(sData.totalEaten) || 0;
+          }
+        });
+      }
+      updateCareLabel();
+      syncCustomizationUI();
+    }
+
+    function loadAquariumState() {
+      const today = getTodayDateString();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.fishes) && parsed.fishes.length > 0) {
+            applyAquariumSnapshot(parsed);
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to fresh tank
+      }
+
+      totalCareDays = 0;
+      todayFeedsCount = 0;
+      lastRealDateStr = today;
+      lastFedTimestamp = Date.now();
+      updateCareLabel();
+    }
+
+    function registerDailyCare() {
+      const today = getTodayDateString();
+      if (lastRealDateStr !== today) {
+        lastRealDateStr = today;
+        todayFeedsCount = 0;
+      }
+
+      lastFedTimestamp = Date.now();
+
+      if (todayFeedsCount === 0) {
+        totalCareDays += 1;
+        for (const f of fishes) {
+          if (!f.isDead) {
+            f.careDays += 1;
+          }
+        }
+        advanceCrabLifecycle();
+        updateCareLabel();
+        showToast(`Đã chăm sóc ngày thứ ${totalCareDays}!`);
+      }
+      todayFeedsCount += 1;
+      saveAquariumState();
+    }
+
+    function advanceCrabLifecycle() {
+      const newlyBornCrabs = [];
+      const aliveCrabs = bottomCleaners.filter(c => c.type === 'crab' && !c.isDead);
+
+      for (const crab of aliveCrabs) {
+        crab.ageDays += 1;
+
+        // Lifespan of 10 days -> dies of old age
+        if (crab.ageDays >= 10) {
+          crab.isDead = true;
+          floatingTexts.push({
+            text: 'Cua già 10 ngày 💀',
+            x: crab.x,
+            y: crab.y - 12,
+            vy: -10,
+            life: 1.5,
+            alpha: 1,
+            color: '#fdba74'
+          });
+          continue;
+        }
+
+        // Mature crabs (>= 2 days old) breed once every other day (interval >= 2 days)
+        if (
+          crab.ageDays >= 2 &&
+          crab.ageDays - crab.lastBreedDay >= 2 &&
+          aliveCrabs.length + newlyBornCrabs.length < 14
+        ) {
+          crab.lastBreedDay = crab.ageDays;
+          const babyX = Math.max(28, Math.min(width - 28, crab.x + (Math.random() - 0.5) * 18));
+          const babyCrab = new BottomCleaner('crab', babyX, 0);
+          newlyBornCrabs.push(babyCrab);
+          spawnBubble(babyX, crab.y - 6, true);
+          floatingTexts.push({
+            text: '+1 Cua con!',
+            x: babyX,
+            y: crab.y - 12,
+            vy: -12,
+            life: 1.3,
+            alpha: 1,
+            color: '#fb923c'
+          });
+        }
+      }
+
+      if (newlyBornCrabs.length > 0) {
+        bottomCleaners.push(...newlyBornCrabs);
+      }
+    }
+
+    function initSeaweeds() {
+      seaweeds = [];
+      const count = Math.max(5, Math.floor(width / 110));
+      for (let i = 0; i < count; i++) {
+        seaweeds.push({
+          x: width * (0.08 + (i / Math.max(1, count - 1)) * 0.84) + (Math.random() - 0.5) * 18,
+          segments: 5 + Math.floor(Math.random() * 4),
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.2 + Math.random() * 0.6
+        });
+      }
+    }
+
+    function initRocks() {
+      rocks = [
+        { x: width * 0.23, y: height * 0.92 - 2, w: 46, h: 24 },
+        { x: width * 0.54, y: height * 0.92 - 2, w: 54, h: 28 },
+        { x: width * 0.81, y: height * 0.92 - 2, w: 44, h: 22 }
+      ];
+    }
+
+    function resizeCanvas() {
+      const rect = tankContainer.getBoundingClientRect();
+      width = Math.max(260, rect.width);
+      height = Math.max(240, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initSeaweeds();
+      initRocks();
+    }
+
+    function spawnBubble(x, y, burst = false) {
+      if (bubbleMode === 0 && !burst) return;
+      const count = burst ? 4 : 1;
+      for (let i = 0; i < count; i++) {
+        bubbles.push({
+          x: (x ?? width * (0.1 + Math.random() * 0.8)) + (Math.random() - 0.5) * 12,
+          y: y ?? height * 0.9,
+          vy: -(24 + Math.random() * 26),
+          wobblePhase: Math.random() * Math.PI * 2,
+          char: Math.random() < 0.35 ? 'o' : (Math.random() < 0.7 ? '°' : '·'),
+          alpha: 0.45 + Math.random() * 0.45
+        });
+      }
+    }
+
+    function spawnFishWaste(x, y) {
+      wastes.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y + 4,
+        vy: 14 + Math.random() * 8,
+        settled: false,
+        char: Math.random() < 0.5 ? '~' : '·'
+      });
+    }
+
+    function dropFood(x, y) {
+      const fx = Math.max(22, Math.min(width - 22, x));
+      const fy = Math.max(20, Math.min(height * 0.75, y));
+      ripples.push({ x: fx, y: fy, r: 2, alpha: 0.75 });
+      for (let i = 0; i < 3; i++) {
+        foods.push({
+          x: fx + (Math.random() - 0.5) * 24,
+          y: fy + (Math.random() - 0.5) * 8,
+          vy: 18 + Math.random() * 10,
+          wobble: Math.random() * Math.PI * 2,
+          settled: false
+        });
+      }
+      playBubbleSound(620);
+      registerDailyCare();
+    }
+
+    class AsciiFish {
+      constructor(x, y, careDays = 0, meta = {}) {
+        this.id = meta.id || `fish_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        this.name = meta.name || DEFAULT_FISH_NAMES[fishes.length % DEFAULT_FISH_NAMES.length];
+        this.colorKey = FISH_PALETTES[meta.colorKey] ? meta.colorKey : 'cyan';
+        this.eyeChar = meta.eyeChar || 'o';
+        this.x = x;
+        this.y = y;
+        this.careDays = careDays;
+        this.dir = Math.random() < 0.5 ? 1 : -1;
+        this.vx = this.dir * (24 + Math.random() * 12);
+        this.vy = (Math.random() - 0.5) * 4;
+        this.swimPhase = Math.random() * Math.PI * 2;
+        this.fullness = 0;
+        this.digestTimer = 0;
+        this.eatGlow = 0;
+        this.eatCooldown = 0;
+        this.lastEatTime = Date.now();
+        this.isHungryChat = false;
+        this.hungryPhrase = 'Đói quá...';
+        this.hungryChatTimer = 0;
+        this.hungryCheckTimer = 300; // Check every 5 minutes (300s)
+        this.isDead = false;
+        this.deathReason = '';
+        this.deathSinkToBottom = true;
+        this.starveCheckCooldown = 12 + Math.random() * 12;
+      }
+
+      getStageInfo() {
+        const d = this.careDays;
+        if (d < 2) return { level: 1, label: 'Cá bột', size: 13.5, depthMin: 0.16, depthMax: 0.44, speed: 28 };
+        if (d < 5) return { level: 2, label: 'Cá thiếu niên', size: 16.0, depthMin: 0.24, depthMax: 0.60, speed: 25 };
+        if (d < 9) return { level: 3, label: 'Cá trưởng thành', size: 19.0, depthMin: 0.34, depthMax: 0.76, speed: 22 };
+        return { level: 4, label: 'Cá chép rồng', size: 22.5, depthMin: 0.42, depthMax: 0.84, speed: 19 };
+      }
+
+      getSprite() {
+        const e = this.isDead ? 'x' : this.eyeChar;
+        const lv = this.getStageInfo().level;
+        if (this.dir === 1) {
+          if (lv === 1) return `><${e}>`;
+          if (lv === 2) return `><((${e}>`;
+          if (lv === 3) return `>==(((${e}>`;
+          return `>~=((((*${e}>>`;
+        } else {
+          if (lv === 1) return `<${e}><`;
+          if (lv === 2) return `<${e}))><`;
+          if (lv === 3) return `<${e})))==<`;
+          return `<<${e}*))))=~<`;
+        }
+      }
+
+      update(dt) {
+        const stage = this.getStageInfo();
+        this.swimPhase += dt * 3.2;
+        if (this.eatGlow > 0) this.eatGlow = Math.max(0, this.eatGlow - dt * 1.8);
+        if (this.eatCooldown > 0) this.eatCooldown = Math.max(0, this.eatCooldown - dt);
+
+        if (this.isDead) {
+          const targetY = this.deathSinkToBottom ? height * 0.92 - 6 : 24;
+          this.y += (targetY - this.y) * Math.min(1, dt * 1.6);
+          this.x += Math.sin(this.swimPhase * 0.5) * 2 * dt;
+          return;
+        }
+
+        // Every 5 minutes (300s) without eating, 60% chance to feel hungry and show mouth chat bubble
+        const secondsSinceEat = (Date.now() - this.lastEatTime) / 1000;
+        if (secondsSinceEat >= 300) {
+          this.hungryCheckTimer -= dt;
+          if (this.hungryCheckTimer <= 0) {
+            this.hungryCheckTimer = 300; // Re-roll every 5 minutes
+            if (Math.random() < 0.6) {
+              const phrases = ['Đói quá...', 'Cho ăn đi!', 'Bụng sôi ùng ục', 'Thèm mồi quá!'];
+              this.hungryPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+              this.isHungryChat = true;
+              this.hungryChatTimer = 14; // Display chat bubble clearly for 14 seconds
+              this.fullness = Math.min(this.fullness, 0.5);
+            }
+          }
+        }
+        if (this.hungryChatTimer > 0) {
+          this.hungryChatTimer -= dt;
+          if (this.hungryChatTimer <= 0) {
+            this.isHungryChat = false;
+          }
+        }
+
+        // Digestion & waste production
+        if (this.fullness > 0) {
+          this.fullness = Math.max(0, this.fullness - dt * 0.045);
+          this.digestTimer += dt;
+          if (this.digestTimer >= 16) {
+            this.digestTimer = 0;
+            spawnFishWaste(this.x - this.dir * 8, this.y + 3);
+          }
+        }
+
+        // Starvation check after 3 real days without food (gentle, non-chain-reaction)
+        if (Date.now() - lastFedTimestamp > THREE_DAYS_MS) {
+          this.starveCheckCooldown -= dt;
+          if (this.starveCheckCooldown <= 0) {
+            this.starveCheckCooldown = 25 + Math.random() * 15;
+            const aliveCount = fishes.filter(f => !f.isDead).length;
+            if (aliveCount > 1 && Math.random() < 0.25) {
+              this.isDead = true;
+              this.deathReason = 'Đói quá 3 ngày';
+              this.deathSinkToBottom = Math.random() < 0.85;
+              return;
+            }
+          }
+        }
+
+        // Seek food if hungry, or actively steer clear if full (>= 3)
+        let targetVx = this.dir * stage.speed;
+        let preferredY = height * ((stage.depthMin + stage.depthMax) * 0.5) + Math.sin(this.swimPhase * 0.55) * 14;
+        let targetVy = (preferredY - this.y) * 0.85;
+
+        let nearestFood = null;
+        let minDist = Infinity;
+        for (const f of foods) {
+          const d = Math.hypot(f.x - this.x, f.y - this.y);
+          if (d < minDist) {
+            minDist = d;
+            nearestFood = f;
+          }
+        }
+
+        if (nearestFood) {
+          if (this.fullness >= 3.0 && minDist < 65) {
+            // Gently glide past food without getting trapped or reversing repeatedly
+            const awayY = this.y - nearestFood.y;
+            targetVy = (awayY >= 0 ? 1 : -1) * 14;
+          } else if (this.fullness < 3.0 && minDist < 220) {
+            const dx = nearestFood.x - this.x;
+            const dy = nearestFood.y - this.y;
+            if (Math.abs(dx) > 6) this.dir = dx >= 0 ? 1 : -1;
+            targetVx = (dx / Math.max(1, minDist)) * (stage.speed * 1.35);
+            targetVy = (dy / Math.max(1, minDist)) * (stage.speed * 1.15);
+
+            if (minDist < 14 && this.eatCooldown <= 0) {
+              // 70% chance to glide past the food without eating (only 30% chance to snap it)
+              this.eatCooldown = 1.1;
+              if (Math.random() < 0.3) {
+                const idx = foods.indexOf(nearestFood);
+                if (idx !== -1) foods.splice(idx, 1);
+                this.fullness = Math.min(4.0, this.fullness + 1.0);
+                this.lastEatTime = Date.now();
+                this.hungryCheckTimer = 300;
+                this.isHungryChat = false;
+                this.hungryChatTimer = 0;
+                this.eatGlow = 1.0;
+                playBubbleSound(760);
+
+                // Very low (~1.5%) overfeeding mortality only if already stuffed
+                if (this.fullness >= 3.95 && Math.random() < 0.015) {
+                  this.isDead = true;
+                  this.deathReason = 'Bội thực';
+                  this.deathSinkToBottom = Math.random() < 0.85;
+                  floatingTexts.push({
+                    text: `${this.name} bội thực!`,
+                    x: this.x,
+                    y: this.y - 12,
+                    vy: -12,
+                    life: 1.4,
+                    alpha: 1,
+                    color: '#fca5a5'
+                  });
+                  return;
+                }
+              }
+            }
+          }
+        }
+
+        // Smooth wall turn-around margin
+        const wallMargin = 48;
+        if (this.x < wallMargin) {
+          this.dir = 1;
+          targetVx = stage.speed;
+        } else if (this.x > width - wallMargin) {
+          this.dir = -1;
+          targetVx = -stage.speed;
+        }
+
+        // Smooth inertia interpolation
+        const smoothFactor = Math.min(1, dt * 2.2);
+        this.vx += (targetVx - this.vx) * smoothFactor;
+        this.vy += (targetVy - this.vy) * smoothFactor;
+
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        this.x = Math.max(22, Math.min(width - 22, this.x));
+        this.y = Math.max(24, Math.min(height * 0.88, this.y));
+      }
+
+      draw(ctx) {
+        const stage = this.getStageInfo();
+        const palette = FISH_PALETTES[this.colorKey] || FISH_PALETTES.cyan;
+        const isSelected = this.id === selectedFishId;
+        const isHovered = hoveredFish && hoveredFish.id === this.id;
+
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        if (this.isDead) {
+          ctx.scale(1, -1);
+          ctx.font = `700 ${stage.size}px "Fira Code", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fca5a5';
+          ctx.shadowColor = '#f87171';
+          ctx.shadowBlur = 8;
+          ctx.fillText(this.getSprite(), 0, 0);
+          ctx.restore();
+          return;
+        }
+
+        // Gentle pitch tilt based on vertical velocity
+        const tilt = Math.max(-0.22, Math.min(0.22, (this.vy / 65) * this.dir));
+        ctx.rotate(tilt);
+
+        ctx.font = `700 ${stage.size}px "Fira Code", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Holographic trail ghost
+        ctx.fillStyle = palette.ghost;
+        ctx.fillText(this.getSprite(), -this.dir * 5, 0);
+
+        // Main glowing fish sprite
+        ctx.shadowColor = this.eatGlow > 0 ? '#ffffff' : palette.glow;
+        ctx.shadowBlur = 10 + this.eatGlow * 10 + (isSelected ? 6 : 0);
+        ctx.fillStyle = this.eatGlow > 0.4 ? '#ffffff' : palette.main;
+        ctx.fillText(this.getSprite(), 0, 0);
+        ctx.restore();
+
+        // Mouth speech bubble when hungry
+        if (this.isHungryChat && !this.isDead) {
+          ctx.save();
+          const mouthX = this.x + this.dir * (stage.size * 1.45);
+          const mouthY = this.y - stage.size * 0.85;
+          const bubbleText = this.hungryPhrase;
+          ctx.font = '600 9.5px "Fira Code", monospace';
+          const textW = ctx.measureText(bubbleText).width;
+          const padX = 6;
+          const boxW = textW + padX * 2;
+          const boxH = 16;
+          const boxX = Math.max(16, Math.min(width - 16 - boxW, mouthX - boxW * 0.5));
+          const boxY = Math.max(16, mouthY - boxH);
+
+          // Speech bubble background & border
+          ctx.fillStyle = 'rgba(15, 23, 34, 0.88)';
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Tiny pointer tail toward mouth
+          const tailX = Math.max(boxX + 6, Math.min(boxX + boxW - 6, this.x + this.dir * (stage.size * 0.9)));
+          ctx.beginPath();
+          ctx.moveTo(tailX - 3, boxY + boxH);
+          ctx.lineTo(tailX, boxY + boxH + 4);
+          ctx.lineTo(tailX + 3, boxY + boxH);
+          ctx.closePath();
+          ctx.fill();
+
+          // Text inside bubble
+          ctx.fillStyle = '#fef08a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(bubbleText, boxX + boxW * 0.5, boxY + boxH * 0.5 + 0.5);
+          ctx.restore();
+        }
+
+        // Name tag when selected or hovered
+        if (isSelected || isHovered) {
+          ctx.save();
+          ctx.font = '600 10px "Fira Code", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isSelected ? '#67e8f9' : 'rgba(226, 232, 240, 0.85)';
+          ctx.fillText(this.name, this.x, this.y - stage.size * 0.95);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Bottom-Dwelling Tank Cleaners (Crabs with 10-day lifecycle & breeding + free-swimming growing shrimp + rock hiding)
+    class BottomCleaner {
+      constructor(type, x, ageDays = 0) {
+        this.type = type; // 'crab' | 'shrimp'
+        this.x = x ?? width * (0.14 + Math.random() * 0.72);
+        this.y = height * 0.92 - 4;
+        this.dir = Math.random() < 0.5 ? 1 : -1;
+        this.ageDays = ageDays; // For crabs: 0..10 days lifespan
+        this.lastBreedDay = ageDays >= 2 ? ageDays - 1 : -1;
+        this.isDead = false;
+        this.speed = type === 'crab' ? 10 + Math.random() * 5 : 16 + Math.random() * 6;
+        this.vx = this.dir * this.speed * 0.5;
+        this.vy = 0;
+        this.stepPhase = Math.random() * Math.PI * 2;
+        this.fullness = 0;
+        this.eatCooldown = 0;
+        this.totalEaten = 0;
+        this.hidingRock = null;
+        this.hideTimer = 0;
+        this.swimTimer = Math.random() * 4;
+        this.targetSwimY = this.y;
+      }
+
+      update(dt) {
+        const floorY = height * 0.92 - 4;
+        if (this.isDead) {
+          this.y += (floorY - this.y) * Math.min(1, dt * 2.5);
+          return;
+        }
+
+        const speedNorm = Math.min(1.3, Math.hypot(this.vx, this.vy) / Math.max(8, this.speed));
+        this.stepPhase += dt * ((this.type === 'crab' ? 4.2 : 5.8) * (0.35 + speedNorm * 0.75));
+        if (this.eatCooldown > 0) this.eatCooldown = Math.max(0, this.eatCooldown - dt);
+
+        if (this.fullness > 0) {
+          // Digest gradually just like fish so shrimp/crabs rest while full
+          this.fullness = Math.max(0, this.fullness - dt * 0.045);
+        }
+
+        // Hiding inside rock cave behavior
+        if (this.hidingRock) {
+          this.hideTimer -= dt;
+          this.vx *= 0.85;
+          this.vy *= 0.85;
+          this.x += (this.hidingRock.x - this.x) * Math.min(1, dt * 3);
+          this.y += (floorY - this.y) * Math.min(1, dt * 3);
+          if (this.hideTimer <= 0) {
+            this.hidingRock = null;
+            this.dir = Math.random() < 0.5 ? 1 : -1;
+            this.vx = this.dir * this.speed * 0.8;
+          }
+          return;
+        }
+
+        // Look for waste or sunken food only when hungry/not full (< 3.0)
+        let targetItem = null;
+        let isFoodItem = false;
+        let bestDist = Infinity;
+
+        if (this.fullness < 3.0) {
+          for (const w of wastes) {
+            if (this.type === 'crab' && !w.settled && w.y < floorY - 14) continue;
+            const d = Math.hypot(w.x - this.x, w.y - this.y);
+            if (d < bestDist) {
+              bestDist = d;
+              targetItem = w;
+              isFoodItem = false;
+            }
+          }
+          for (const f of foods) {
+            if (this.type === 'crab' && !f.settled && f.y < floorY - 14) continue;
+            const d = Math.hypot(f.x - this.x, f.y - this.y);
+            if (d < bestDist) {
+              bestDist = d;
+              targetItem = f;
+              isFoodItem = true;
+            }
+          }
+        }
+
+        let desiredVx = this.dir * this.speed;
+        let desiredVy = (floorY - this.y) * 1.4;
+
+        if (targetItem && bestDist < 190 && this.fullness < 3.0) {
+          const dx = targetItem.x - this.x;
+          const dy = targetItem.y - this.y;
+          if (Math.abs(dx) > 4) this.dir = dx >= 0 ? 1 : -1;
+          desiredVx = this.dir * (this.speed * 1.25);
+          if (this.type === 'shrimp') {
+            desiredVy = Math.max(-28, Math.min(28, dy * 1.6));
+          }
+
+          if (bestDist < 12 && this.eatCooldown <= 0) {
+            this.eatCooldown = 1.0;
+            if (isFoodItem) {
+              const idx = foods.indexOf(targetItem);
+              if (idx !== -1) foods.splice(idx, 1);
+            } else {
+              const idx = wastes.indexOf(targetItem);
+              if (idx !== -1) wastes.splice(idx, 1);
+            }
+            this.fullness = Math.min(3.5, this.fullness + 1.0);
+            this.totalEaten += 1;
+          }
+        } else if (this.type === 'shrimp') {
+          // When full or idle, shrimp swim gracefully in lower/mid water and rest
+          this.swimTimer -= dt;
+          if (this.swimTimer <= 0) {
+            this.swimTimer = 3.5 + Math.random() * 4.5;
+            if (Math.random() < 0.65) {
+              this.targetSwimY = height * (0.48 + Math.random() * 0.38);
+            } else {
+              this.targetSwimY = floorY;
+            }
+          }
+          desiredVy = (this.targetSwimY - this.y) * 1.1 + Math.sin(this.stepPhase * 0.8) * 6;
+        } else {
+          // Crab patrolling on floor
+          desiredVy = (floorY - this.y) * 2.0;
+        }
+
+        // Occasionally hide inside a nearby decorative rock when resting on the floor
+        if (!targetItem && Math.abs(this.y - floorY) < 8 && Math.random() < dt * 0.08) {
+          for (const rock of rocks) {
+            if (Math.abs(this.x - rock.x) < rock.w * 0.35) {
+              this.hidingRock = rock;
+              this.hideTimer = 3.0 + Math.random() * 4.5;
+              break;
+            }
+          }
+        }
+
+        // Smooth wall turnaround
+        const wallMargin = 32;
+        if (this.x < wallMargin) {
+          this.dir = 1;
+          desiredVx = this.speed;
+        } else if (this.x > width - wallMargin) {
+          this.dir = -1;
+          desiredVx = -this.speed;
+        }
+
+        const inertia = Math.min(1, dt * 3.0);
+        this.vx += (desiredVx - this.vx) * inertia;
+        this.vy += (desiredVy - this.vy) * inertia;
+
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        this.x = Math.max(20, Math.min(width - 20, this.x));
+        this.y = Math.max(height * 0.42, Math.min(floorY, this.y));
+      }
+
+      draw(ctx) {
+        if (this.hidingRock) {
+          // Peeking eyes inside rock cave
+          ctx.save();
+          ctx.font = '700 7px "Fira Code", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = this.type === 'crab' ? '#fdba74' : '#f9a8d4';
+          ctx.fillText('o_o', this.hidingRock.x, this.hidingRock.y - 5);
+          ctx.restore();
+          return;
+        }
+
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        if (this.type === 'crab') {
+          if (this.isDead) {
+            ctx.scale(1, -1);
+            ctx.font = '700 8px "Fira Code", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#9ca3af';
+            ctx.fillText('v(x_x)v', 0, 0);
+            ctx.restore();
+            return;
+          }
+
+          const isAdult = this.ageDays >= 2;
+          const fontSize = isAdult ? 8.8 : 6.8;
+          const walkBob = Math.sin(this.stepPhase * 2) * 0.8;
+          const sprite = isAdult
+            ? (Math.sin(this.stepPhase * 2) > 0 ? 'v(o_o)v' : 'V(o_o)V')
+            : (Math.sin(this.stepPhase * 2) > 0 ? 'v.v' : 'V.V');
+
+          ctx.font = `700 ${fontSize}px "Fira Code", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = '#fb923c';
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = '#fdba74';
+          ctx.fillText(sprite, 0, walkBob);
+        } else {
+          // Shrimp grows slightly with food eaten, max size ~10.5px (equal to a baby fry)
+          const growthStage = Math.min(2, Math.floor(this.totalEaten / 3));
+          const fontSize = 8.5 + growthStage * 1.0; // Max 10.5px
+          const tilt = Math.max(-0.24, Math.min(0.24, (this.vy / 55) * this.dir));
+          ctx.rotate(tilt);
+
+          let sprite = '';
+          if (this.dir === 1) {
+            sprite = growthStage === 0 ? '~:>' : (growthStage === 1 ? '~<:)>' : '~<:))>');
+          } else {
+            sprite = growthStage === 0 ? '<:~' : (growthStage === 1 ? '<(:>~' : '<((:>~');
+          }
+
+          ctx.font = `700 ${fontSize}px "Fira Code", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = '#f472b6';
+          ctx.shadowBlur = 7;
+          ctx.fillStyle = '#fbcfe8';
+          ctx.fillText(sprite, 0, Math.sin(this.stepPhase) * 0.9);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function drawBottomFloor(ctx) {
+      const floorY = height * 0.92;
+      ctx.save();
+      ctx.font = '500 11px "Fira Code", monospace';
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.32)';
+      ctx.textAlign = 'left';
+
+      const pattern = '~._.~`~._.';
+      const charW = 6.6;
+      const repeats = Math.ceil(width / (pattern.length * charW)) + 1;
+      const lineStr = pattern.repeat(repeats);
+      ctx.fillText(lineStr, 4, floorY + 6);
+
+      ctx.fillStyle = 'rgba(56, 246, 255, 0.16)';
+      ctx.fillText('· . · : . · . : · . '.repeat(Math.ceil(width / 120)), 8, floorY + 18);
+      ctx.restore();
+    }
+
+    function drawRocks(ctx) {
+      ctx.save();
+      ctx.font = '600 9.5px "Fira Code", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.52)';
+      ctx.shadowColor = 'rgba(56, 246, 255, 0.18)';
+      ctx.shadowBlur = 6;
+
+      for (const r of rocks) {
+        ctx.fillText('.-"""-.', r.x, r.y - 16);
+        ctx.fillText('/  .-.  \\', r.x, r.y - 8);
+        ctx.fillText('/___/ \\___\\', r.x, r.y);
+      }
+      ctx.restore();
+    }
+
+    function drawSeaweeds(ctx, timeSec) {
+      ctx.save();
+      ctx.font = '600 12px "Fira Code", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.42)';
+      ctx.shadowColor = 'rgba(74, 222, 128, 0.35)';
+      ctx.shadowBlur = 8;
+
+      const baseY = height * 0.92 - 2;
+      for (const sw of seaweeds) {
+        for (let s = 0; s < sw.segments; s++) {
+          const sway = Math.sin(timeSec * sw.speed + sw.phase + s * 0.65) * (2.5 + s * 0.9);
+          const char = (s + Math.floor(timeSec * 1.5)) % 2 === 0 ? '(' : ')';
+          ctx.fillText(char, sw.x + sway, baseY - s * 11);
+        }
+      }
+      ctx.restore();
+    }
+
+    function updateAndDrawScoopNet(ctx, dt) {
+      if (!scoopNet.active) return;
+
+      const deadFishes = fishes.filter(f => f.isDead);
+      const deadCrabs = bottomCleaners.filter(c => c.type === 'crab' && c.isDead);
+      const deadTargets = [...deadFishes, ...deadCrabs];
+
+      if (scoopNet.phase === 'enter') {
+        if (deadTargets.length === 0) {
+          scoopNet.phase = 'exit';
+        } else {
+          const target = deadTargets[0];
+          scoopNet.x += (target.x - scoopNet.x) * Math.min(1, dt * 4.5);
+          scoopNet.y += (target.y - scoopNet.y) * Math.min(1, dt * 4.5);
+          if (Math.hypot(target.x - scoopNet.x, target.y - scoopNet.y) < 12) {
+            const fIdx = fishes.indexOf(target);
+            if (fIdx !== -1) fishes.splice(fIdx, 1);
+            const cIdx = bottomCleaners.indexOf(target);
+            if (cIdx !== -1) bottomCleaners.splice(cIdx, 1);
+
+            scoopNet.caughtCount += 1;
+            spawnBubble(scoopNet.x, scoopNet.y, true);
+            playBubbleSound(480);
+
+            if (deadTargets.length <= 1) {
+              scoopNet.phase = 'exit';
+            }
+          }
+        }
+      } else if (scoopNet.phase === 'exit') {
+        scoopNet.y += (-45 - scoopNet.y) * Math.min(1, dt * 4.0);
+        if (scoopNet.y <= -35) {
+          scoopNet.active = false;
+          if (scoopNet.caughtCount > 0) {
+            showToast(`Đã vớt sạch ${scoopNet.caughtCount} cá/cua chết khỏi bể!`);
+            saveAquariumState();
+          } else {
+            showToast('Bể đang sạch, không có cá chết!');
+          }
+          if (fishes.length === 0) {
+            const starter = new AsciiFish(width * 0.5, height * 0.35, 0);
+            fishes.push(starter);
+            selectedFishId = starter.id;
+            syncCustomizationUI();
+            saveAquariumState();
+          }
+        }
+      }
+
+      // Draw ASCII Scoop Net handle & mesh
+      ctx.save();
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(scoopNet.x, 0);
+      ctx.lineTo(scoopNet.x, scoopNet.y - 8);
+      ctx.stroke();
+
+      ctx.font = '700 12px "Fira Code", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.shadowColor = '#38f6ff';
+      ctx.shadowBlur = 8;
+      ctx.fillText('\\________/', scoopNet.x, scoopNet.y);
+      if (scoopNet.caughtCount > 0) {
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = '700 10px "Fira Code", monospace';
+        ctx.fillText(`x${scoopNet.caughtCount}`, scoopNet.x, scoopNet.y - 3);
+      }
+      ctx.restore();
+    }
+
+    function updateFishHud() {
+      const targetFish = hoveredFish || fishes.find(f => f.id === selectedFishId) || fishes[0];
+      if (!targetFish) return;
+
+      const stage = targetFish.getStageInfo();
+      hudFishSprite.textContent = targetFish.getSprite();
+      const palette = FISH_PALETTES[targetFish.colorKey] || FISH_PALETTES.cyan;
+      hudFishSprite.style.color = targetFish.isDead ? '#fca5a5' : palette.main;
+
+      const statusTag = targetFish.isDead
+        ? ` · Đã chết (${targetFish.deathReason})`
+        : (targetFish.isHungryChat ? ' · Đang đói!' : ` · No ${Math.round(targetFish.fullness)}/4`);
+      hudFishTitle.textContent = `${targetFish.name} · Cấp ${stage.level} (${stage.label})${statusTag}`;
+
+      const depthLabel = stage.level === 1 ? 'Tầng trên' : (stage.level === 2 ? 'Tầng trung' : 'Tầng sâu');
+      hudFishSub.textContent = `Ngày chăm: ${targetFish.careDays}/10 · ${depthLabel}`;
+      hudFishLvBadge.textContent = `${stage.size.toFixed(1)}px`;
+
+      const pct = Math.min(100, Math.round((targetFish.careDays / 10) * 100));
+      hudXpFill.style.width = `${pct}%`;
+    }
+
+    function syncCustomizationUI() {
+      const fish = fishes.find(f => f.id === selectedFishId) || fishes[0];
+      if (!fish) return;
+      selectedFishId = fish.id;
+      if (document.activeElement !== fishNameInput) {
+        fishNameInput.value = fish.name;
+      }
+      colorDots.forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.color === fish.colorKey);
+      });
+      eyeChips.forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.eye === fish.eyeChar);
+      });
+    }
+
+    function getLocalTankPoint(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function findFishAt(x, y) {
+      let closest = null;
+      let minDist = 28;
+      for (const f of fishes) {
+        const d = Math.hypot(f.x - x, f.y - y);
+        if (d < minDist) {
+          minDist = d;
+          closest = f;
+        }
+      }
+      return closest;
+    }
+
+    function loop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+      const timeSec = timestamp / 1000;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Ambient bubble generator
+      const bubbleRate = bubbleMode === 2 ? 0.14 : (bubbleMode === 1 ? 0.045 : 0);
+      if (bubbleRate > 0 && Math.random() < bubbleRate) {
+        spawnBubble();
+      }
+
+      // Draw background seaweeds, rocks, and floor
+      drawSeaweeds(ctx, timeSec);
+      drawRocks(ctx);
+      drawBottomFloor(ctx);
+
+      // Update & draw ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.r += dt * 36;
+        r.alpha -= dt * 0.95;
+        if (r.alpha <= 0) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(56, 246, 255, ${r.alpha})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(r.x, r.y, r.r, r.r * 0.35, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Update & draw sinking food pellets
+      const floorY = height * 0.92 - 3;
+      ctx.save();
+      ctx.font = '700 10px "Fira Code", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 6;
+      for (let i = foods.length - 1; i >= 0; i--) {
+        const f = foods[i];
+        if (!f.settled) {
+          f.wobble += dt * 4;
+          f.x += Math.sin(f.wobble) * 5 * dt;
+          f.y += f.vy * dt;
+          if (f.y >= floorY) {
+            f.y = floorY;
+            f.settled = true;
+          }
+        }
+        ctx.fillText('✦', f.x, f.y);
+      }
+      ctx.restore();
+
+      // Update & draw fish waste
+      ctx.save();
+      ctx.font = '600 9px "Fira Code", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(180, 145, 110, 0.72)';
+      for (let i = wastes.length - 1; i >= 0; i--) {
+        const w = wastes[i];
+        if (!w.settled) {
+          w.y += w.vy * dt;
+          if (w.y >= floorY) {
+            w.y = floorY;
+            w.settled = true;
+          }
+        }
+        ctx.fillText(w.char, w.x, w.y);
+      }
+      ctx.restore();
+
+      // Update & draw rising bubbles
+      ctx.save();
+      ctx.font = '500 11px "Fira Code", monospace';
+      ctx.textAlign = 'center';
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.wobblePhase += dt * 3.5;
+        b.x += Math.sin(b.wobblePhase) * 8 * dt;
+        b.y += b.vy * dt;
+        if (b.y < 14) {
+          bubbles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(186, 230, 253, ${b.alpha})`;
+        ctx.fillText(b.char, b.x, b.y);
+      }
+      ctx.restore();
+
+      // Update & draw bottom cleaners (crabs & shrimp)
+      for (const cleaner of bottomCleaners) {
+        cleaner.update(dt);
+        cleaner.draw(ctx);
+      }
+
+      // Update & draw fishes
+      for (const fish of fishes) {
+        fish.update(dt);
+        fish.draw(ctx);
+      }
+
+      // Update & draw floating status texts
+      ctx.save();
+      ctx.font = '600 10px "Fira Code", monospace';
+      ctx.textAlign = 'center';
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.life -= dt;
+        ft.alpha = Math.max(0, Math.min(1, ft.life));
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = ft.alpha;
+        ctx.fillStyle = ft.color || '#7dd3fc';
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.restore();
+
+      // Update & draw scoop net animation
+      updateAndDrawScoopNet(ctx, dt);
+
+      // Update HUD
+      updateFishHud();
+
+      requestAnimationFrame(loop);
+    }
+
+    function initAquarium() {
+      resizeCanvas();
+      loadAquariumState();
+
+      if (fishes.length === 0) {
+        const initialCount = 4;
+        for (let i = 0; i < initialCount; i++) {
+          const f = new AsciiFish(
+            width * (0.2 + i * 0.2),
+            height * (0.25 + (i % 2) * 0.14),
+            0,
+            {
+              name: DEFAULT_FISH_NAMES[i % DEFAULT_FISH_NAMES.length],
+              colorKey: Object.keys(FISH_PALETTES)[i % Object.keys(FISH_PALETTES).length]
+            }
+          );
+          fishes.push(f);
+        }
+        selectedFishId = fishes[0].id;
+      }
+
+      if (bottomCleaners.length === 0) {
+        // 7 tiny crabs with varied starting ages
+        for (let i = 0; i < 7; i++) {
+          bottomCleaners.push(new BottomCleaner('crab', width * (0.12 + i * 0.12), i % 3));
+        }
+        // 3 free-swimming small shrimp
+        for (let i = 0; i < 3; i++) {
+          bottomCleaners.push(new BottomCleaner('shrimp', width * (0.25 + i * 0.25), 0));
+        }
+      }
+
+      for (let i = 0; i < 12; i++) {
+        spawnBubble(width * Math.random(), height * Math.random());
+      }
+
+      syncCustomizationUI();
+      saveAquariumState();
+    }
+
+    // Canvas Pointer Interactions (Select fish or drop food)
+    canvas.addEventListener('pointerdown', (e) => {
+      const pt = getLocalTankPoint(e.clientX, e.clientY);
+      const clickedFish = findFishAt(pt.x, pt.y);
+      if (clickedFish) {
+        selectedFishId = clickedFish.id;
+        syncCustomizationUI();
+        spawnBubble(clickedFish.x, clickedFish.y, true);
+        playBubbleSound(560);
+        showToast(`Đã chọn cá: ${clickedFish.name}`);
+      } else {
+        dropFood(pt.x, pt.y);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pt = getLocalTankPoint(e.clientX, e.clientY);
+      hoveredFish = findFishAt(pt.x, pt.y);
+      canvas.style.cursor = hoveredFish ? 'pointer' : 'crosshair';
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      hoveredFish = null;
+    });
+
+    // Control Button Events
+    btnFeed.addEventListener('click', () => {
+      dropFood(width * (0.25 + Math.random() * 0.5), height * 0.16);
+    });
+
+    btnAddFish.addEventListener('click', () => {
+      if (fishes.length >= 12) {
+        showToast('Bể đã đạt tối đa 12 chú cá!');
+        return;
+      }
+      const keys = Object.keys(FISH_PALETTES);
+      const newFish = new AsciiFish(
+        width * (0.25 + Math.random() * 0.5),
+        height * 0.24,
+        0,
+        {
+          name: DEFAULT_FISH_NAMES[fishes.length % DEFAULT_FISH_NAMES.length],
+          colorKey: keys[fishes.length % keys.length]
+        }
+      );
+      fishes.push(newFish);
+      selectedFishId = newFish.id;
+      syncCustomizationUI();
+      spawnBubble(newFish.x, newFish.y, true);
+      playBubbleSound(680);
+      saveAquariumState();
+      showToast(`Đã thả thêm cá bột ${newFish.name}!`);
+    });
+
+    btnBubbles.addEventListener('click', () => {
+      bubbleMode = (bubbleMode + 1) % 3;
+      btnBubbles.classList.toggle('active', bubbleMode > 0);
+      const labels = ['Đã tắt sủi bọt', 'Sủi bọt dịu nhẹ', 'Sủi bọt tăng cường'];
+      showToast(labels[bubbleMode]);
+      if (bubbleMode > 0) spawnBubble(width * 0.5, height * 0.88, true);
+    });
+
+    btnScoop.addEventListener('click', () => {
+      if (scoopNet.active) return;
+      scoopNet.active = true;
+      scoopNet.phase = 'enter';
+      scoopNet.x = width * 0.5;
+      scoopNet.y = -25;
+      scoopNet.caughtCount = 0;
+      showToast('Đang đưa vợt vào vớt cá/cua chết...');
+    });
+
+    btnClear.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      totalCareDays = 0;
+      todayFeedsCount = 0;
+      lastRealDateStr = getTodayDateString();
+      lastFedTimestamp = Date.now();
+      foods = [];
+      wastes = [];
+      fishes = [];
+      bottomCleaners = [];
+      initAquarium();
+      showToast('Đã đặt lại bể cá về ngày 0!');
+    });
+
+    btnSound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) {
+        ensureAudioContext();
+        playBubbleSound(640);
+        showToast('Đã bật âm thanh bong bóng');
+      } else {
+        showToast('Đã tắt âm thanh');
+      }
+    });
+
+    btnMode.addEventListener('click', () => {
+      isFullscreen = !isFullscreen;
+      document.body.classList.toggle('fullscreen-mode', isFullscreen);
+      modeIcon.textContent = isFullscreen ? '🗗' : '⛶';
+      setTimeout(resizeCanvas, 50);
+    });
+
+    // Fish Customization Events
+    fishNameInput.addEventListener('input', () => {
+      const fish = fishes.find(f => f.id === selectedFishId);
+      if (!fish) return;
+      const val = fishNameInput.value.trim();
+      fish.name = val || 'Cá con';
+      saveAquariumState();
+    });
+
+    colorDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const fish = fishes.find(f => f.id === selectedFishId);
+        if (!fish) return;
+        fish.colorKey = dot.dataset.color;
+        syncCustomizationUI();
+        saveAquariumState();
+      });
+    });
+
+    eyeChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const fish = fishes.find(f => f.id === selectedFishId);
+        if (!fish) return;
+        fish.eyeChar = chip.dataset.eye;
+        syncCustomizationUI();
+        saveAquariumState();
+      });
+    });
+
+    // Transfer Export / Import Modal Events
+    btnTransfer.addEventListener('click', () => {
+      try {
+        const jsonStr = JSON.stringify(buildAquariumSnapshot());
+        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+        transferCodeArea.value = encoded;
+      } catch (e) {
+        transferCodeArea.value = '';
+      }
+      transferModal.classList.add('open');
+    });
+
+    btnCloseTransfer.addEventListener('click', () => {
+      transferModal.classList.remove('open');
+    });
+
+    transferModal.addEventListener('click', (e) => {
+      if (e.target === transferModal) {
+        transferModal.classList.remove('open');
+      }
+    });
+
+    btnCopyCode.addEventListener('click', () => {
+      transferCodeArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép mã bể cá!');
+      } catch (e) {
+        showToast('Hãy bôi đen và sao chép mã thủ công');
+      }
+    });
+
+    btnImportCode.addEventListener('click', () => {
+      const rawCode = transferCodeArea.value.trim();
+      if (!rawCode) {
+        showToast('Vui lòng dán mã bể cá trước!');
+        return;
+      }
+      try {
+        const decoded = decodeURIComponent(escape(atob(rawCode)));
+        const parsed = JSON.parse(decoded);
+        applyAquariumSnapshot(parsed);
+        saveAquariumState();
+        transferModal.classList.remove('open');
+        showToast(`Đã nạp thành công bể cá (${fishes.length} chú cá)!`);
+      } catch (e) {
+        showToast('Mã bể cá không hợp lệ, vui lòng kiểm tra lại!');
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      initAquarium();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
