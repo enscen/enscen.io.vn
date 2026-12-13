@@ -327,7 +327,7 @@
       font-family: 'Fira Code', monospace;
       opacity: 0;
       pointer-events: none;
-      z-index: 50;
+      z-index: 120;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
       transition: all 0.3s ease;
     }
@@ -470,6 +470,8 @@
       border: 1px solid rgba(56, 246, 255, 0.28);
       border-radius: 16px;
       padding: 16px;
+      max-height: 92vh;
+      overflow-y: auto;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(56, 246, 255, 0.12);
       display: flex;
       flex-direction: column;
@@ -784,6 +786,8 @@
         <span id="drawPreviewArt" class="text-cyan-300 font-bold"></span>
       </div>
 
+      <div id="drawStatusMsg" class="text-[10.5px] text-rose-300 min-h-[14px] text-right hidden"></div>
+
       <div class="flex items-center justify-end gap-2">
         <button type="button" id="btnCancelDrawFish" class="ctrl-btn">Hủy</button>
         <button type="button" id="btnSpawnCustomFish" class="ctrl-btn active">
@@ -898,8 +902,8 @@
 
     // Personalization & Transfer Controls
     const fishNameInput = document.getElementById('fishNameInput');
-    const colorDots = document.querySelectorAll('.color-dot');
-    const eyeChips = document.querySelectorAll('.eye-chip');
+    const colorDots = document.querySelectorAll('#colorPalette .color-dot');
+    const eyeChips = document.querySelectorAll('#eyeSelector .eye-chip');
     const btnGiftFish = document.getElementById('btnGiftFish');
     const transferModal = document.getElementById('transferModal');
     const btnCloseTransfer = document.getElementById('btnCloseTransfer');
@@ -918,6 +922,7 @@
     const drawFishNameInput = document.getElementById('drawFishNameInput');
     const drawColorDots = document.querySelectorAll('[data-draw-color]');
     const drawPreviewArt = document.getElementById('drawPreviewArt');
+    const drawStatusMsg = document.getElementById('drawStatusMsg');
 
     // Gift / Single-Fish Transfer Modal Elements
     const giftFishModal = document.getElementById('giftFishModal');
@@ -2333,8 +2338,8 @@
     });
 
     btnAddFish.addEventListener('click', () => {
-      if (fishes.length >= 12) {
-        showToast('Bể đã đạt tối đa 12 chú cá!');
+      if (fishes.length >= 24) {
+        showToast('Bể đã đạt tối đa 24 chú cá!');
         return;
       }
       const keys = Object.keys(FISH_PALETTES);
@@ -2622,7 +2627,19 @@
       });
     });
 
+    function setDrawStatus(msg) {
+      if (!drawStatusMsg) return;
+      if (msg) {
+        drawStatusMsg.textContent = msg;
+        drawStatusMsg.classList.remove('hidden');
+      } else {
+        drawStatusMsg.textContent = '';
+        drawStatusMsg.classList.add('hidden');
+      }
+    }
+
     btnDrawFish.addEventListener('click', () => {
+      setDrawStatus('');
       if (!drawBuffer.some(row => row.some(ch => ch !== ' '))) {
         applyTemplateToDrawGrid('betta');
       } else {
@@ -2635,6 +2652,7 @@
     function closeDrawFishModal() {
       drawFishModal.classList.remove('open');
       isDrawingCell = false;
+      setDrawStatus('');
     }
 
     btnCloseDrawFish.addEventListener('click', closeDrawFishModal);
@@ -2644,36 +2662,47 @@
     });
 
     btnSpawnCustomFish.addEventListener('click', () => {
-      if (fishes.length >= 12) {
-        showToast('Bể đã đạt tối đa 12 chú cá! Hãy dọn hoặc gửi bớt 1 con.');
-        return;
-      }
-      const rawLines = drawBuffer.map(row => row.join(''));
-      const trimmed = trimCustomArtLines(rawLines);
-      if (!trimmed.length) {
-        showToast('Hãy vẽ ít nhất 1 nét cho chú cá của bạn!');
-        return;
-      }
-      const customName = drawFishNameInput.value.trim() || `Cá vẽ #${fishes.length + 1}`;
-      const newFish = new AsciiFish(
-        width * (0.25 + Math.random() * 0.5),
-        height * 0.3,
-        0,
-        {
-          id: `uniq_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          name: customName,
-          colorKey: drawSelectedColor,
-          customArt: trimmed
+      try {
+        setDrawStatus('');
+        if (fishes.length >= 24) {
+          const msg = 'Bể đã đạt tối đa 24 chú cá! Hãy dọn hoặc gửi bớt 1 con.';
+          setDrawStatus(msg);
+          showToast(msg);
+          return;
         }
-      );
-      fishes.push(newFish);
-      selectedFishId = newFish.id;
-      syncCustomizationUI();
-      spawnBubble(newFish.x, newFish.y, true);
-      playBubbleSound(700);
-      saveAquariumState();
-      closeDrawFishModal();
-      showToast(`Đã thả cá độc nhất "${newFish.name}" vào bể!`);
+        const rawLines = drawBuffer.map(row => row.join(''));
+        const trimmed = trimCustomArtLines(rawLines);
+        if (!trimmed.length) {
+          const msg = 'Hãy vẽ ít nhất 1 nét cho chú cá của bạn!';
+          setDrawStatus(msg);
+          showToast(msg);
+          return;
+        }
+        const customName = drawFishNameInput.value.trim() || `Cá vẽ #${fishes.length + 1}`;
+        const newFish = new AsciiFish(
+          width * (0.25 + Math.random() * 0.5),
+          height * 0.3,
+          0,
+          {
+            id: `uniq_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            name: customName,
+            colorKey: drawSelectedColor,
+            customArt: trimmed
+          }
+        );
+        fishes.push(newFish);
+        selectedFishId = newFish.id;
+        syncCustomizationUI();
+        spawnBubble(newFish.x, newFish.y, true);
+        playBubbleSound(700);
+        saveAquariumState();
+        closeDrawFishModal();
+        showToast(`Đã thả cá độc nhất "${newFish.name}" vào bể!`);
+      } catch (err) {
+        const msg = `Không thể thả cá: ${err && err.message ? err.message : err}`;
+        setDrawStatus(msg);
+        showToast(msg);
+      }
     });
 
     // =====================================================
@@ -2807,8 +2836,8 @@
         showToast('Vui lòng dán mã cá F1:... trước!');
         return;
       }
-      if (fishes.length >= 12) {
-        showToast('Bể đã đạt tối đa 12 chú cá!');
+      if (fishes.length >= 24) {
+        showToast('Bể đã đạt tối đa 24 chú cá!');
         return;
       }
       try {
