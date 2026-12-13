@@ -494,6 +494,109 @@
     .transfer-textarea:focus {
       border-color: #38f6ff;
     }
+
+    /* Draw Custom Fish Grid & Palette */
+    .draw-card {
+      width: min(460px, 95vw);
+    }
+
+    .draw-grid {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 2px;
+      padding: 6px;
+      background: rgba(2, 6, 23, 0.92);
+      border: 1px solid rgba(56, 246, 255, 0.28);
+      border-radius: 10px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .draw-cell {
+      aspect-ratio: 1 / 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Fira Code", monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #67e8f9;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 3px;
+      cursor: crosshair;
+      line-height: 1;
+      transition: background 0.08s ease;
+    }
+
+    .draw-cell:hover {
+      background: rgba(56, 246, 255, 0.18);
+      border-color: rgba(56, 246, 255, 0.45);
+    }
+
+    .char-chip {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Fira Code", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .char-chip:hover {
+      border-color: rgba(56, 246, 255, 0.55);
+      color: #ffffff;
+    }
+
+    .char-chip.active {
+      background: rgba(56, 246, 255, 0.18);
+      border-color: #38f6ff;
+      color: #38f6ff;
+      box-shadow: 0 0 8px rgba(56, 246, 255, 0.35);
+    }
+
+    .draw-preview-box {
+      font-family: "Fira Code", monospace;
+      font-size: 11px;
+      line-height: 1.1;
+      white-space: pre;
+      background: rgba(2, 6, 23, 0.9);
+      border: 1px solid rgba(56, 246, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .modal-tab-btn {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.7);
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .modal-tab-btn.active {
+      color: #38f6ff;
+      background: rgba(56, 246, 255, 0.14);
+      border-color: rgba(56, 246, 255, 0.5);
+    }
   </style>
 </head>
 <body>
@@ -533,6 +636,11 @@
           <button id="btnAddFish" class="ctrl-btn" title="Thêm một chú cá bột mới">
             <span>&gt;&lt;&gt;</span>
             <span>Thêm cá</span>
+          </button>
+
+          <button id="btnDrawFish" class="ctrl-btn" title="Tự vẽ hình dạng cá ASCII độc nhất và thả vào bể">
+            <span>✎</span>
+            <span>Vẽ cá</span>
           </button>
 
           <button id="btnBubbles" class="ctrl-btn active" title="Tăng cường hoặc bật/tắt bong bóng">
@@ -599,6 +707,10 @@
             <button type="button" class="eye-chip" data-eye="^" title="Mắt cười">^</button>
             <button type="button" class="eye-chip" data-eye="@" title="Mắt xoáy">@</button>
           </div>
+          <button type="button" id="btnGiftFish" class="ctrl-btn !py-1 !px-2 !text-[10px]" title="Chuyển hoặc nhận 1 chú cá độc nhất">
+            <span>🎁</span>
+            <span>Gửi/Nhận cá</span>
+          </button>
         </div>
 
         <!-- Subtle Embossed Label like the Reference Toy -->
@@ -607,6 +719,131 @@
 
     </div>
   </main>
+
+  <!-- Draw Custom Fish Modal -->
+  <div id="drawFishModal" class="transfer-modal">
+    <div class="transfer-card draw-card">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-cyan-300 tracking-wide">✎ TỰ VẼ CÁ ASCII ĐỘC NHẤT</span>
+        <button id="btnCloseDrawFish" class="text-slate-400 hover:text-white text-sm px-1.5">✕</button>
+      </div>
+      <div class="text-[10.5px] text-slate-300 leading-relaxed">
+        Vẽ chú cá quay đầu sang <b>phải →</b> (khi bơi sang trái game sẽ tự lật gương). Nhấn giữ và kéo chuột/ngón tay để vẽ nhanh.
+      </div>
+
+      <!-- Character Brush Palette -->
+      <div class="flex flex-wrap items-center gap-1" id="drawCharPalette">
+        <button type="button" class="char-chip active" data-char="█">█</button>
+        <button type="button" class="char-chip" data-char="▓">▓</button>
+        <button type="button" class="char-chip" data-char="░">░</button>
+        <button type="button" class="char-chip" data-char="=">=</button>
+        <button type="button" class="char-chip" data-char="~">~</button>
+        <button type="button" class="char-chip" data-char="*">*</button>
+        <button type="button" class="char-chip" data-char=">">&gt;</button>
+        <button type="button" class="char-chip" data-char="<">&lt;</button>
+        <button type="button" class="char-chip" data-char="(">(</button>
+        <button type="button" class="char-chip" data-char=")">)</button>
+        <button type="button" class="char-chip" data-char="/">/</button>
+        <button type="button" class="char-chip" data-char="\">\</button>
+        <button type="button" class="char-chip" data-char="o">o</button>
+        <button type="button" class="char-chip" data-char="@">@</button>
+        <button type="button" class="char-chip" data-char="^">^</button>
+        <button type="button" class="char-chip" data-char="+">+</button>
+        <button type="button" class="char-chip" data-char="#" title="Hình khối">#</button>
+        <button type="button" class="char-chip" data-char=" " title="Tẩy ô">⌫ Tẩy</button>
+      </div>
+
+      <!-- 16 x 7 Interactive ASCII Grid -->
+      <div id="drawGrid" class="draw-grid" aria-label="Lưới vẽ cá ASCII 16x7"></div>
+
+      <!-- Quick Templates -->
+      <div class="flex flex-wrap items-center justify-between gap-1.5">
+        <div class="flex flex-wrap items-center gap-1">
+          <span class="text-[10px] text-slate-400 mr-0.5">Mẫu nhanh:</span>
+          <button type="button" class="eye-chip" data-template="betta">Betta</button>
+          <button type="button" class="eye-chip" data-template="shark">Cá mập</button>
+          <button type="button" class="eye-chip" data-template="puffer">Cá nóc</button>
+          <button type="button" class="eye-chip" data-template="clear">Xóa trắng</button>
+        </div>
+      </div>
+
+      <!-- Name & Color -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input id="drawFishNameInput" type="text" maxlength="14" placeholder="Tên chú cá mới..." class="name-input flex-1 min-w-[140px]" />
+        <div class="flex items-center gap-1.5" id="drawColorPalette">
+          <button type="button" class="color-dot active" data-draw-color="cyan" style="background:#38f6ff;color:#38f6ff" title="Xanh Băng"></button>
+          <button type="button" class="color-dot" data-draw-color="coral" style="background:#fb7185;color:#fb7185" title="Hồng San Hô"></button>
+          <button type="button" class="color-dot" data-draw-color="gold" style="background:#facc15;color:#facc15" title="Vàng Hổ Phách"></button>
+          <button type="button" class="color-dot" data-draw-color="emerald" style="background:#4ade80;color:#4ade80" title="Ngọc Lục Bảo"></button>
+          <button type="button" class="color-dot" data-draw-color="violet" style="background:#c084fc;color:#c084fc" title="Tím Huyền Ảo"></button>
+        </div>
+      </div>
+
+      <!-- Live Preview -->
+      <div class="draw-preview-box">
+        <span id="drawPreviewArt" class="text-cyan-300 font-bold"></span>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelDrawFish" class="ctrl-btn">Hủy</button>
+        <button type="button" id="btnSpawnCustomFish" class="ctrl-btn active">
+          <span>✦</span>
+          <span>Thả vào bể</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gift / Single-Fish Transfer Modal -->
+  <div id="giftFishModal" class="transfer-modal">
+    <div class="transfer-card">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-cyan-300 tracking-wide">🎁 CHUYỂN / NHẬN 1 CHÚ CÁ ĐỘC NHẤT</span>
+        <button id="btnCloseGiftFish" class="text-slate-400 hover:text-white text-sm px-1.5">✕</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="tabGiftSend" class="modal-tab-btn active">Gửi cá đang chọn</button>
+        <button type="button" id="tabGiftReceive" class="modal-tab-btn">Nhận cá từ bạn bè</button>
+      </div>
+
+      <!-- Send Panel -->
+      <div id="giftSendPanel" class="flex flex-col gap-2.5">
+        <div class="draw-preview-box flex-col gap-1">
+          <span id="giftFishPreview" class="text-cyan-300 font-bold"></span>
+          <span id="giftFishMeta" class="text-[10px] text-slate-400"></span>
+        </div>
+        <p class="text-[10.5px] text-slate-300 leading-relaxed">
+          Mỗi con cá có <b>ID độc nhất</b> (bao gồm cả hình vẽ tay nếu có). Gửi mã bên dưới cho bạn bè. Nếu muốn <b>chuyển hẳn</b> (không giữ lại bản sao ở bể bạn), hãy bấm <b>Gửi đi &amp; rời bể</b>.
+        </p>
+        <textarea id="giftExportArea" class="transfer-textarea !h-20" readonly spellcheck="false"></textarea>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button type="button" id="btnCopyFishCode" class="ctrl-btn">
+            <span>📋</span>
+            <span>Sao chép mã cá</span>
+          </button>
+          <button type="button" id="btnReleaseSentFish" class="ctrl-btn !border-rose-400/50 !text-rose-200 hover:!bg-rose-500/20">
+            <span>🚀</span>
+            <span>Gửi đi &amp; rời bể</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Receive Panel -->
+      <div id="giftReceivePanel" class="hidden flex-col gap-2.5">
+        <p class="text-[10.5px] text-slate-300 leading-relaxed">
+          Dán <b>Mã cá độc nhất</b> (bắt đầu bằng <code>F1:</code>) do người khác gửi cho bạn để đón chú cá đó vào bể!
+        </p>
+        <textarea id="giftImportArea" class="transfer-textarea" spellcheck="false" placeholder="Dán mã cá F1:... tại đây"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="btnReceiveFish" class="ctrl-btn active">
+            <span>⬇</span>
+            <span>Nhận cá vào bể</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Transfer / Export-Import Modal -->
   <div id="transferModal" class="transfer-modal">
@@ -649,6 +886,7 @@
     // UI Controls
     const btnFeed = document.getElementById('btnFeed');
     const btnAddFish = document.getElementById('btnAddFish');
+    const btnDrawFish = document.getElementById('btnDrawFish');
     const btnBubbles = document.getElementById('btnBubbles');
     const btnScoop = document.getElementById('btnScoop');
     const btnTransfer = document.getElementById('btnTransfer');
@@ -662,11 +900,39 @@
     const fishNameInput = document.getElementById('fishNameInput');
     const colorDots = document.querySelectorAll('.color-dot');
     const eyeChips = document.querySelectorAll('.eye-chip');
+    const btnGiftFish = document.getElementById('btnGiftFish');
     const transferModal = document.getElementById('transferModal');
     const btnCloseTransfer = document.getElementById('btnCloseTransfer');
     const transferCodeArea = document.getElementById('transferCodeArea');
     const btnCopyCode = document.getElementById('btnCopyCode');
     const btnImportCode = document.getElementById('btnImportCode');
+
+    // Draw Custom Fish Modal Elements
+    const drawFishModal = document.getElementById('drawFishModal');
+    const btnCloseDrawFish = document.getElementById('btnCloseDrawFish');
+    const btnCancelDrawFish = document.getElementById('btnCancelDrawFish');
+    const btnSpawnCustomFish = document.getElementById('btnSpawnCustomFish');
+    const drawGridEl = document.getElementById('drawGrid');
+    const drawCharChips = document.querySelectorAll('#drawCharPalette .char-chip');
+    const drawTemplateBtns = document.querySelectorAll('[data-template]');
+    const drawFishNameInput = document.getElementById('drawFishNameInput');
+    const drawColorDots = document.querySelectorAll('[data-draw-color]');
+    const drawPreviewArt = document.getElementById('drawPreviewArt');
+
+    // Gift / Single-Fish Transfer Modal Elements
+    const giftFishModal = document.getElementById('giftFishModal');
+    const btnCloseGiftFish = document.getElementById('btnCloseGiftFish');
+    const tabGiftSend = document.getElementById('tabGiftSend');
+    const tabGiftReceive = document.getElementById('tabGiftReceive');
+    const giftSendPanel = document.getElementById('giftSendPanel');
+    const giftReceivePanel = document.getElementById('giftReceivePanel');
+    const giftFishPreview = document.getElementById('giftFishPreview');
+    const giftFishMeta = document.getElementById('giftFishMeta');
+    const giftExportArea = document.getElementById('giftExportArea');
+    const btnCopyFishCode = document.getElementById('btnCopyFishCode');
+    const btnReleaseSentFish = document.getElementById('btnReleaseSentFish');
+    const giftImportArea = document.getElementById('giftImportArea');
+    const btnReceiveFish = document.getElementById('btnReceiveFish');
 
     const FISH_PALETTES = {
       cyan: { main: '#67e8f9', glow: '#38f6ff', ghost: 'rgba(56, 246, 255, 0.16)' },
@@ -789,6 +1055,54 @@
       }
     }
 
+    function sanitizeCustomArt(rawArt) {
+      if (!Array.isArray(rawArt)) return null;
+      const lines = rawArt
+        .slice(0, 7)
+        .map(line => String(line ?? '').replace(/[\r\n]/g, '').slice(0, 16));
+      if (!lines.some(l => l.trim().length > 0)) return null;
+      return lines;
+    }
+
+    function trimCustomArtLines(lines) {
+      if (!lines || !lines.length) return [];
+      let top = 0;
+      let bottom = lines.length - 1;
+      while (top <= bottom && lines[top].trim().length === 0) top++;
+      while (bottom >= top && lines[bottom].trim().length === 0) bottom--;
+      if (top > bottom) return [];
+      const slice = lines.slice(top, bottom + 1);
+      let left = Infinity;
+      let right = -1;
+      for (const line of slice) {
+        for (let i = 0; i < line.length; i++) {
+          if (line[i] !== ' ') {
+            if (i < left) left = i;
+            if (i > right) right = i;
+          }
+        }
+      }
+      if (left > right) return [];
+      return slice.map(line => line.padEnd(right + 1, ' ').slice(left, right + 1));
+    }
+
+    function serializeFish(f) {
+      return {
+        id: f.id,
+        name: f.name,
+        colorKey: f.colorKey,
+        eyeChar: f.eyeChar,
+        xRatio: Number((f.x / Math.max(1, width)).toFixed(3)),
+        yRatio: Number((f.y / Math.max(1, height)).toFixed(3)),
+        dir: f.dir,
+        careDays: f.careDays,
+        fullness: Number(f.fullness.toFixed(2)),
+        isDead: f.isDead,
+        deathReason: f.deathReason,
+        customArt: f.customArt ? sanitizeCustomArt(f.customArt) : null
+      };
+    }
+
     function buildAquariumSnapshot() {
       return {
         v: 3,
@@ -798,19 +1112,7 @@
         lastFedTimestamp,
         bubbleMode,
         soundEnabled,
-        fishes: fishes.map(f => ({
-          id: f.id,
-          name: f.name,
-          colorKey: f.colorKey,
-          eyeChar: f.eyeChar,
-          xRatio: Number((f.x / Math.max(1, width)).toFixed(3)),
-          yRatio: Number((f.y / Math.max(1, height)).toFixed(3)),
-          dir: f.dir,
-          careDays: f.careDays,
-          fullness: Number(f.fullness.toFixed(2)),
-          isDead: f.isDead,
-          deathReason: f.deathReason
-        })),
+        fishes: fishes.map(serializeFish),
         crabs: bottomCleaners
           .filter(c => c.type === 'crab')
           .map(c => ({
@@ -865,7 +1167,8 @@
             id: fData.id,
             name: fData.name || DEFAULT_FISH_NAMES[idx % DEFAULT_FISH_NAMES.length],
             colorKey: fData.colorKey || 'cyan',
-            eyeChar: fData.eyeChar || 'o'
+            eyeChar: fData.eyeChar || 'o',
+            customArt: sanitizeCustomArt(fData.customArt)
           }
         );
         fish.dir = fData.dir === -1 ? -1 : 1;
@@ -1096,6 +1399,7 @@
         this.name = meta.name || DEFAULT_FISH_NAMES[fishes.length % DEFAULT_FISH_NAMES.length];
         this.colorKey = FISH_PALETTES[meta.colorKey] ? meta.colorKey : 'cyan';
         this.eyeChar = meta.eyeChar || 'o';
+        this.customArt = sanitizeCustomArt(meta.customArt);
         this.x = x;
         this.y = y;
         this.careDays = careDays;
@@ -1127,6 +1431,10 @@
       }
 
       getSprite() {
+        if (this.customArt && this.customArt.length > 0) {
+          const compact = trimCustomArtLines(this.customArt);
+          return compact.length ? compact[Math.floor(compact.length / 2)].trim() || '≈><≈' : '≈><≈';
+        }
         const e = this.isDead ? 'x' : this.eyeChar;
         const lv = this.getStageInfo().level;
         if (this.dir === 1) {
@@ -1285,6 +1593,26 @@
         this.y = Math.max(24, Math.min(height * 0.88, this.y));
       }
 
+      drawCustomArt(ctx, stage, fillStyle, shadowColor, shadowBlur, isGhost) {
+        const lines = trimCustomArtLines(this.customArt);
+        if (!lines.length) return;
+        const fontSize = Math.max(7.5, Math.min(13.5, 6.8 + stage.level * 1.4));
+        const lineHeight = fontSize * 0.96;
+        const startY = -((lines.length - 1) * lineHeight) / 2;
+        const offsetX = isGhost ? -5 : 0;
+
+        ctx.font = `700 ${fontSize}px "Fira Code", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = fillStyle;
+        ctx.shadowColor = shadowColor;
+        ctx.shadowBlur = shadowBlur;
+
+        for (let i = 0; i < lines.length; i++) {
+          ctx.fillText(lines[i], offsetX, startY + i * lineHeight);
+        }
+      }
+
       draw(ctx) {
         const stage = this.getStageInfo();
         const palette = FISH_PALETTES[this.colorKey] || FISH_PALETTES.cyan;
@@ -1296,13 +1624,17 @@
 
         if (this.isDead) {
           ctx.scale(1, -1);
-          ctx.font = `700 ${stage.size}px "Fira Code", monospace`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#fca5a5';
-          ctx.shadowColor = '#f87171';
-          ctx.shadowBlur = 8;
-          ctx.fillText(this.getSprite(), 0, 0);
+          if (this.customArt && this.customArt.length > 0) {
+            this.drawCustomArt(ctx, stage, '#fca5a5', '#f87171', 8, false);
+          } else {
+            ctx.font = `700 ${stage.size}px "Fira Code", monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fca5a5';
+            ctx.shadowColor = '#f87171';
+            ctx.shadowBlur = 8;
+            ctx.fillText(this.getSprite(), 0, 0);
+          }
           ctx.restore();
           return;
         }
@@ -1311,19 +1643,29 @@
         const tilt = Math.max(-0.22, Math.min(0.22, (this.vy / 65) * this.dir));
         ctx.rotate(tilt);
 
-        ctx.font = `700 ${stage.size}px "Fira Code", monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        if (this.customArt && this.customArt.length > 0) {
+          if (this.dir === -1) ctx.scale(-1, 1);
+          // Holographic trail ghost
+          this.drawCustomArt(ctx, stage, palette.ghost, 'transparent', 0, true);
+          // Main glowing custom fish sprite
+          const mainColor = this.eatGlow > 0.4 ? '#ffffff' : palette.main;
+          const glowColor = this.eatGlow > 0 ? '#ffffff' : palette.glow;
+          this.drawCustomArt(ctx, stage, mainColor, glowColor, 10 + this.eatGlow * 10 + (isSelected ? 6 : 0), false);
+        } else {
+          ctx.font = `700 ${stage.size}px "Fira Code", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
 
-        // Holographic trail ghost
-        ctx.fillStyle = palette.ghost;
-        ctx.fillText(this.getSprite(), -this.dir * 5, 0);
+          // Holographic trail ghost
+          ctx.fillStyle = palette.ghost;
+          ctx.fillText(this.getSprite(), -this.dir * 5, 0);
 
-        // Main glowing fish sprite
-        ctx.shadowColor = this.eatGlow > 0 ? '#ffffff' : palette.glow;
-        ctx.shadowBlur = 10 + this.eatGlow * 10 + (isSelected ? 6 : 0);
-        ctx.fillStyle = this.eatGlow > 0.4 ? '#ffffff' : palette.main;
-        ctx.fillText(this.getSprite(), 0, 0);
+          // Main glowing fish sprite
+          ctx.shadowColor = this.eatGlow > 0 ? '#ffffff' : palette.glow;
+          ctx.shadowBlur = 10 + this.eatGlow * 10 + (isSelected ? 6 : 0);
+          ctx.fillStyle = this.eatGlow > 0.4 ? '#ffffff' : palette.main;
+          ctx.fillText(this.getSprite(), 0, 0);
+        }
         ctx.restore();
 
         // Mouth speech bubble when hungry
@@ -1736,7 +2078,8 @@
       const statusTag = targetFish.isDead
         ? ` · Đã chết (${targetFish.deathReason})`
         : (targetFish.isHungryChat ? ' · Đang đói!' : ` · No ${Math.round(targetFish.fullness)}/4`);
-      hudFishTitle.textContent = `${targetFish.name} · Cấp ${stage.level} (${stage.label})${statusTag}`;
+      const customBadge = targetFish.customArt ? ' [Tự vẽ]' : '';
+      hudFishTitle.textContent = `${targetFish.name}${customBadge} · Cấp ${stage.level} (${stage.label})${statusTag}`;
 
       const depthLabel = stage.level === 1 ? 'Tầng trên' : (stage.level === 2 ? 'Tầng trung' : 'Tầng sâu');
       hudFishSub.textContent = `Ngày chăm: ${targetFish.careDays}/10 · ${depthLabel}`;
@@ -1771,10 +2114,11 @@
 
     function findFishAt(x, y) {
       let closest = null;
-      let minDist = 28;
+      let minDist = 36;
       for (const f of fishes) {
+        const hitLimit = f.customArt ? 40 : 28;
         const d = Math.hypot(f.x - x, f.y - y);
-        if (d < minDist) {
+        if (d < hitLimit && d < minDist) {
           minDist = d;
           closest = f;
         }
@@ -2144,6 +2488,362 @@
         showToast(`Đã nạp thành công bể cá (${fishes.length} chú cá)!`);
       } catch (e) {
         showToast('Mã bể cá không hợp lệ, vui lòng kiểm tra lại!');
+      }
+    });
+
+    // =====================================================
+    // Custom ASCII Fish Designer (16 x 7 Interactive Grid)
+    // =====================================================
+    const DRAW_COLS = 16;
+    const DRAW_ROWS = 7;
+    let drawBuffer = Array.from({ length: DRAW_ROWS }, () => Array(DRAW_COLS).fill(' '));
+    let drawBrushChar = '█';
+    let drawSelectedColor = 'cyan';
+    let isDrawingCell = false;
+
+    const FISH_TEMPLATES = {
+      betta: [
+        '  ~\\    /\\      ',
+        ' ~~~\\  /==\\     ',
+        '~~~~>=(====o>   ',
+        ' ~~~/  \\==/     ',
+        '  ~/    \\/      '
+      ],
+      shark: [
+        '       /\\       ',
+        '\\     /  \\      ',
+        ' >===(====*o>   ',
+        '/     \\__/      ',
+        '       \\/       '
+      ],
+      puffer: [
+        '    \\ | /       ',
+        '  --/███\\--     ',
+        ' <=(█*█o█)=>    ',
+        '  --\\███/--     ',
+        '    / | \\       '
+      ],
+      clear: []
+    };
+
+    function renderDrawGrid() {
+      const cells = drawGridEl.children;
+      for (let r = 0; r < DRAW_ROWS; r++) {
+        for (let c = 0; c < DRAW_COLS; c++) {
+          const idx = r * DRAW_COLS + c;
+          const cell = cells[idx];
+          if (cell) {
+            const ch = drawBuffer[r][c];
+            cell.textContent = ch === ' ' ? '' : ch;
+            const pal = FISH_PALETTES[drawSelectedColor] || FISH_PALETTES.cyan;
+            cell.style.color = pal.main;
+          }
+        }
+      }
+      const trimmed = trimCustomArtLines(drawBuffer.map(row => row.join('')));
+      const pal = FISH_PALETTES[drawSelectedColor] || FISH_PALETTES.cyan;
+      drawPreviewArt.style.color = pal.main;
+      drawPreviewArt.style.textShadow = `0 0 8px ${pal.glow}`;
+      drawPreviewArt.textContent = trimmed.length ? trimmed.join('\n') : '(Chưa có nét vẽ nào)';
+    }
+
+    function applyTemplateToDrawGrid(templateKey) {
+      drawBuffer = Array.from({ length: DRAW_ROWS }, () => Array(DRAW_COLS).fill(' '));
+      const tpl = FISH_TEMPLATES[templateKey] || [];
+      const rowOffset = Math.max(0, Math.floor((DRAW_ROWS - tpl.length) / 2));
+      for (let r = 0; r < tpl.length && r + rowOffset < DRAW_ROWS; r++) {
+        const line = tpl[r];
+        for (let c = 0; c < line.length && c < DRAW_COLS; c++) {
+          drawBuffer[r + rowOffset][c] = line[c];
+        }
+      }
+      renderDrawGrid();
+    }
+
+    function paintDrawCell(cell) {
+      if (!cell || !cell.dataset || cell.dataset.r === undefined) return;
+      const r = Number(cell.dataset.r);
+      const c = Number(cell.dataset.c);
+      if (drawBuffer[r][c] !== drawBrushChar) {
+        drawBuffer[r][c] = drawBrushChar;
+        renderDrawGrid();
+      }
+    }
+
+    // Build 16x7 cells once
+    for (let r = 0; r < DRAW_ROWS; r++) {
+      for (let c = 0; c < DRAW_COLS; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'draw-cell';
+        cell.dataset.r = String(r);
+        cell.dataset.c = String(c);
+        cell.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          isDrawingCell = true;
+          paintDrawCell(cell);
+        });
+        cell.addEventListener('pointerenter', () => {
+          if (isDrawingCell) paintDrawCell(cell);
+        });
+        drawGridEl.appendChild(cell);
+      }
+    }
+
+    drawGridEl.addEventListener('pointermove', (e) => {
+      if (!isDrawingCell) return;
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      if (target && target.classList && target.classList.contains('draw-cell')) {
+        paintDrawCell(target);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDrawingCell = false;
+    });
+
+    drawCharChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        drawBrushChar = chip.dataset.char;
+        drawCharChips.forEach(c => c.classList.toggle('active', c === chip));
+      });
+    });
+
+    drawTemplateBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTemplateToDrawGrid(btn.dataset.template);
+      });
+    });
+
+    drawColorDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        drawSelectedColor = dot.dataset.drawColor;
+        drawColorDots.forEach(d => d.classList.toggle('active', d === dot));
+        renderDrawGrid();
+      });
+    });
+
+    btnDrawFish.addEventListener('click', () => {
+      if (!drawBuffer.some(row => row.some(ch => ch !== ' '))) {
+        applyTemplateToDrawGrid('betta');
+      } else {
+        renderDrawGrid();
+      }
+      drawFishNameInput.value = `Cá ${DEFAULT_FISH_NAMES[fishes.length % DEFAULT_FISH_NAMES.length]}`;
+      drawFishModal.classList.add('open');
+    });
+
+    function closeDrawFishModal() {
+      drawFishModal.classList.remove('open');
+      isDrawingCell = false;
+    }
+
+    btnCloseDrawFish.addEventListener('click', closeDrawFishModal);
+    btnCancelDrawFish.addEventListener('click', closeDrawFishModal);
+    drawFishModal.addEventListener('click', (e) => {
+      if (e.target === drawFishModal) closeDrawFishModal();
+    });
+
+    btnSpawnCustomFish.addEventListener('click', () => {
+      if (fishes.length >= 12) {
+        showToast('Bể đã đạt tối đa 12 chú cá! Hãy dọn hoặc gửi bớt 1 con.');
+        return;
+      }
+      const rawLines = drawBuffer.map(row => row.join(''));
+      const trimmed = trimCustomArtLines(rawLines);
+      if (!trimmed.length) {
+        showToast('Hãy vẽ ít nhất 1 nét cho chú cá của bạn!');
+        return;
+      }
+      const customName = drawFishNameInput.value.trim() || `Cá vẽ #${fishes.length + 1}`;
+      const newFish = new AsciiFish(
+        width * (0.25 + Math.random() * 0.5),
+        height * 0.3,
+        0,
+        {
+          id: `uniq_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          name: customName,
+          colorKey: drawSelectedColor,
+          customArt: trimmed
+        }
+      );
+      fishes.push(newFish);
+      selectedFishId = newFish.id;
+      syncCustomizationUI();
+      spawnBubble(newFish.x, newFish.y, true);
+      playBubbleSound(700);
+      saveAquariumState();
+      closeDrawFishModal();
+      showToast(`Đã thả cá độc nhất "${newFish.name}" vào bể!`);
+    });
+
+    // =====================================================
+    // Single-Fish Unique Transfer (Gift / Receive F1: Code)
+    // =====================================================
+    function encodeSingleFish(fish) {
+      const payload = {
+        type: 'single_fish',
+        v: 1,
+        exportedAt: Date.now(),
+        fish: serializeFish(fish)
+      };
+      const jsonStr = JSON.stringify(payload);
+      return 'F1:' + btoa(unescape(encodeURIComponent(jsonStr)));
+    }
+
+    function decodeSingleFish(code) {
+      const cleaned = code.trim();
+      const b64 = cleaned.startsWith('F1:') ? cleaned.slice(3).trim() : cleaned;
+      const decoded = decodeURIComponent(escape(atob(b64)));
+      const parsed = JSON.parse(decoded);
+      if (!parsed || parsed.type !== 'single_fish' || !parsed.fish || !parsed.fish.id) {
+        throw new Error('Mã cá không hợp lệ');
+      }
+      return parsed.fish;
+    }
+
+    function copyTextSafe(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(okMsg),
+          () => {
+            showToast('Hãy bôi đen và sao chép mã thủ công');
+          }
+        );
+      } else {
+        try {
+          document.execCommand('copy');
+          showToast(okMsg);
+        } catch (e) {
+          showToast('Hãy bôi đen và sao chép mã thủ công');
+        }
+      }
+    }
+
+    function switchGiftTab(mode) {
+      const isSend = mode === 'send';
+      tabGiftSend.classList.toggle('active', isSend);
+      tabGiftReceive.classList.toggle('active', !isSend);
+      giftSendPanel.classList.toggle('hidden', !isSend);
+      giftSendPanel.classList.toggle('flex', isSend);
+      giftReceivePanel.classList.toggle('hidden', isSend);
+      giftReceivePanel.classList.toggle('flex', !isSend);
+    }
+
+    function refreshGiftSendPanel() {
+      const fish = fishes.find(f => f.id === selectedFishId) || fishes[0];
+      if (!fish) {
+        giftFishPreview.textContent = '(Bể chưa có cá)';
+        giftFishMeta.textContent = '';
+        giftExportArea.value = '';
+        btnReleaseSentFish.disabled = true;
+        return;
+      }
+      btnReleaseSentFish.disabled = false;
+      const pal = FISH_PALETTES[fish.colorKey] || FISH_PALETTES.cyan;
+      giftFishPreview.style.color = pal.main;
+      giftFishPreview.style.textShadow = `0 0 8px ${pal.glow}`;
+      giftFishPreview.textContent = fish.customArt
+        ? trimCustomArtLines(fish.customArt).join('\n')
+        : fish.getSprite();
+      const typeLabel = fish.customArt ? 'Cá tự vẽ' : 'Cá tiêu chuẩn';
+      giftFishMeta.textContent = `${fish.name} · ${typeLabel} · Ngày chăm: ${fish.careDays} · ID: ${fish.id.slice(-8)}`;
+      try {
+        giftExportArea.value = encodeSingleFish(fish);
+      } catch (e) {
+        giftExportArea.value = '';
+      }
+    }
+
+    btnGiftFish.addEventListener('click', () => {
+      refreshGiftSendPanel();
+      switchGiftTab('send');
+      giftFishModal.classList.add('open');
+    });
+
+    btnCloseGiftFish.addEventListener('click', () => giftFishModal.classList.remove('open'));
+    giftFishModal.addEventListener('click', (e) => {
+      if (e.target === giftFishModal) giftFishModal.classList.remove('open');
+    });
+
+    tabGiftSend.addEventListener('click', () => {
+      refreshGiftSendPanel();
+      switchGiftTab('send');
+    });
+
+    tabGiftReceive.addEventListener('click', () => {
+      switchGiftTab('receive');
+    });
+
+    btnCopyFishCode.addEventListener('click', () => {
+      if (!giftExportArea.value) return;
+      giftExportArea.select();
+      copyTextSafe(giftExportArea.value, 'Đã sao chép mã cá độc nhất!');
+    });
+
+    btnReleaseSentFish.addEventListener('click', () => {
+      const fish = fishes.find(f => f.id === selectedFishId);
+      if (!fish) return;
+      if (fishes.length <= 1) {
+        showToast('Cần giữ lại ít nhất 1 chú cá trong bể!');
+        return;
+      }
+      const code = giftExportArea.value;
+      if (!code) return;
+      if (!confirm(`Chuyển hẳn chú cá "${fish.name}" rời khỏi bể?\n\nMã cá sẽ được sao chép để bạn gửi cho người nhận. Chú cá này sẽ biến mất khỏi bể của bạn.`)) {
+        return;
+      }
+      giftExportArea.select();
+      copyTextSafe(code, `Đã sao chép mã & tiễn "${fish.name}" lên đường!`);
+      fishes = fishes.filter(f => f.id !== fish.id);
+      selectedFishId = fishes[0] ? fishes[0].id : null;
+      syncCustomizationUI();
+      saveAquariumState();
+      giftFishModal.classList.remove('open');
+    });
+
+    btnReceiveFish.addEventListener('click', () => {
+      const raw = giftImportArea.value.trim();
+      if (!raw) {
+        showToast('Vui lòng dán mã cá F1:... trước!');
+        return;
+      }
+      if (fishes.length >= 12) {
+        showToast('Bể đã đạt tối đa 12 chú cá!');
+        return;
+      }
+      try {
+        const fData = decodeSingleFish(raw);
+        if (fishes.some(f => f.id === fData.id)) {
+          showToast('Chú cá độc nhất này đã có sẵn trong bể của bạn rồi!');
+          return;
+        }
+        const incoming = new AsciiFish(
+          width * (0.25 + Math.random() * 0.5),
+          height * (0.28 + Math.random() * 0.25),
+          Number(fData.careDays) || 0,
+          {
+            id: fData.id,
+            name: fData.name || 'Cá quà tặng',
+            colorKey: fData.colorKey || 'cyan',
+            eyeChar: fData.eyeChar || 'o',
+            customArt: sanitizeCustomArt(fData.customArt)
+          }
+        );
+        incoming.dir = fData.dir === -1 ? -1 : 1;
+        incoming.fullness = Number(fData.fullness) || 0;
+        incoming.isDead = Boolean(fData.isDead);
+        incoming.deathReason = fData.deathReason || '';
+        fishes.push(incoming);
+        selectedFishId = incoming.id;
+        syncCustomizationUI();
+        spawnBubble(incoming.x, incoming.y, true);
+        playBubbleSound(720);
+        saveAquariumState();
+        giftImportArea.value = '';
+        giftFishModal.classList.remove('open');
+        showToast(`Đã đón chú cá độc nhất "${incoming.name}" vào bể!`);
+      } catch (e) {
+        showToast('Mã cá không hợp lệ! Hãy kiểm tra lại mã F1:...');
       }
     });
 
