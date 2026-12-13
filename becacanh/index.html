@@ -1422,6 +1422,7 @@
         this.wanderTimer = 0;
         this.wanderTargetX = x;
         this.wanderTargetY = y;
+        this.bottomHoverTime = 0;
         this.fullness = 0;
         this.digestTimer = 0;
         this.eatGlow = 0;
@@ -1555,17 +1556,19 @@
         }
 
         const eatRadius = this.customArt ? 28 : 18;
-        if (nearestFood && this.fullness < 3.0 && minDist < 260) {
+        const canSeekFood = nearestFood && this.fullness < 3.0 && this.bottomHoverTime < 2.2;
+        if (canSeekFood) {
           const dx = nearestFood.x - this.x;
           const dy = nearestFood.y - this.y;
           if (Math.abs(dx) > 6) this.dir = dx >= 0 ? 1 : -1;
           targetVx = (dx / Math.max(1, minDist)) * (stage.speed * 1.35);
           targetVy = (dy / Math.max(1, minDist)) * (stage.speed * 1.15);
 
-          if (minDist < eatRadius && this.eatCooldown <= 0) {
-            // Higher chance to snap food in mid-water so fish don't chase pellets all the way to the bottom
-            this.eatCooldown = 0.7;
-            if (Math.random() < 0.75) {
+          // Allow eating pellets sitting just below maxSafeY so fish never hover stuck at the bottom
+          const reachingFloorPellet = nearestFood.y >= maxSafeY && Math.abs(this.y - maxSafeY) < 8 && Math.abs(dx) < eatRadius + 10;
+          if ((minDist < eatRadius || reachingFloorPellet) && this.eatCooldown <= 0) {
+            this.eatCooldown = 0.65;
+            if (reachingFloorPellet || Math.random() < 0.78) {
               const idx = foods.indexOf(nearestFood);
               if (idx !== -1) foods.splice(idx, 1);
               this.fullness = Math.min(3.5, this.fullness + 1.0);
@@ -1574,9 +1577,33 @@
               this.isHungryChat = false;
               this.hungryChatTimer = 0;
               this.eatGlow = 1.0;
+              this.bottomHoverTime = 0;
+              if (this.y > maxSafeY - 24) {
+                // Gently swim back upward after grabbing food near the bottom
+                this.wanderTargetX = 36 + Math.random() * Math.max(40, width - 72);
+                this.wanderTargetY = minSafeY + Math.random() * Math.max(40, (maxSafeY - minSafeY) * 0.65);
+                this.wanderTimer = 3.5 + Math.random() * 3.0;
+                this.vy = -stage.speed * 0.65;
+              }
               playBubbleSound(760);
             }
           }
+        }
+
+        // Anti-stuck safeguard: if fish lingers at the bottom for > 2.2s, lift smoothly into mid/upper water
+        if (this.y >= maxSafeY - 5) {
+          this.bottomHoverTime = (this.bottomHoverTime || 0) + dt;
+          if (this.bottomHoverTime >= 2.2) {
+            this.wanderTargetX = 36 + Math.random() * Math.max(40, width - 72);
+            this.wanderTargetY = minSafeY + Math.random() * Math.max(40, (maxSafeY - minSafeY) * 0.6);
+            this.wanderTimer = 4.0;
+            targetVy = -stage.speed * 0.9;
+            if (this.bottomHoverTime >= 3.2) {
+              this.bottomHoverTime = 0;
+            }
+          }
+        } else {
+          this.bottomHoverTime = Math.max(0, (this.bottomHoverTime || 0) - dt * 1.5);
         }
 
         // Smooth wall turn-around margin
