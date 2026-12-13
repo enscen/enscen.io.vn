@@ -1419,6 +1419,9 @@
         this.vy = (Math.random() - 0.5) * 4;
         this.tilt = 0;
         this.swimPhase = Math.random() * Math.PI * 2;
+        this.wanderTimer = 0;
+        this.wanderTargetX = x;
+        this.wanderTargetY = y;
         this.fullness = 0;
         this.digestTimer = 0;
         this.eatGlow = 0;
@@ -1523,17 +1526,28 @@
           }
         }
 
-        // Seek food if hungry, or actively steer clear if full (>= 3)
-        let targetVx = this.dir * stage.speed;
-        let preferredY = height * ((stage.depthMin + stage.depthMax) * 0.5) + Math.sin(this.swimPhase * 0.55) * 14;
-        let targetVy = (preferredY - this.y) * 0.85;
+        // Free-roaming across the entire tank (no depth band restriction)
+        const minSafeY = this.customArt ? 32 : 22;
+        const maxSafeY = this.customArt ? height * 0.84 : height * 0.88;
+        this.wanderTimer -= dt;
+        const distToWander = Math.hypot((this.wanderTargetX ?? this.x) - this.x, (this.wanderTargetY ?? this.y) - this.y);
+        if (this.wanderTimer <= 0 || distToWander < 26) {
+          this.wanderTimer = 3.5 + Math.random() * 4.5;
+          this.wanderTargetX = 36 + Math.random() * Math.max(40, width - 72);
+          this.wanderTargetY = minSafeY + Math.random() * Math.max(40, maxSafeY - minSafeY);
+        }
+
+        const wdx = this.wanderTargetX - this.x;
+        const wdy = this.wanderTargetY - this.y;
+        const wdist = Math.max(1, Math.hypot(wdx, wdy));
+        if (Math.abs(wdx) > 10) this.dir = wdx >= 0 ? 1 : -1;
+        let targetVx = (wdx / wdist) * stage.speed;
+        let targetVy = (wdy / wdist) * (stage.speed * 0.72) + Math.sin(this.swimPhase * 0.55) * 6;
 
         let nearestFood = null;
         let minDist = Infinity;
         for (const f of foods) {
           const d = Math.hypot(f.x - this.x, f.y - this.y);
-          // Avoid diving across the whole tank onto settled floor pellets (leave those for crabs/shrimps)
-          if (f.settled && d > 110) continue;
           if (d < minDist) {
             minDist = d;
             nearestFood = f;
@@ -1541,7 +1555,7 @@
         }
 
         const eatRadius = this.customArt ? 28 : 18;
-        if (nearestFood && this.fullness < 3.0 && minDist < 220) {
+        if (nearestFood && this.fullness < 3.0 && minDist < 260) {
           const dx = nearestFood.x - this.x;
           const dy = nearestFood.y - this.y;
           if (Math.abs(dx) > 6) this.dir = dx >= 0 ? 1 : -1;
@@ -1566,25 +1580,23 @@
         }
 
         // Smooth wall turn-around margin
-        const wallMargin = 48;
+        const wallMargin = 34;
         if (this.x < wallMargin) {
           this.dir = 1;
-          targetVx = stage.speed;
+          targetVx = Math.max(targetVx, stage.speed);
         } else if (this.x > width - wallMargin) {
           this.dir = -1;
-          targetVx = -stage.speed;
+          targetVx = Math.min(targetVx, -stage.speed);
         }
 
         // Smooth inertia interpolation
-        const smoothFactor = Math.min(1, dt * 2.2);
+        const smoothFactor = Math.min(1, dt * 1.85);
         this.vx += (targetVx - this.vx) * smoothFactor;
         this.vy += (targetVy - this.vy) * smoothFactor;
 
         this.x += this.vx * dt;
         this.y += this.vy * dt;
-        this.x = Math.max(22, Math.min(width - 22, this.x));
-        const minSafeY = this.customArt ? 38 : 24;
-        const maxSafeY = this.customArt ? height * 0.78 : height * 0.86;
+        this.x = Math.max(20, Math.min(width - 20, this.x));
         this.y = Math.max(minSafeY, Math.min(maxSafeY, this.y));
       }
 
@@ -2120,8 +2132,7 @@
       const customBadge = targetFish.customArt ? ' [Tự vẽ]' : '';
       hudFishTitle.textContent = `${targetFish.name}${customBadge} · Cấp ${stage.level} (${stage.label})${statusTag}`;
 
-      const depthLabel = stage.level === 1 ? 'Tầng trên' : (stage.level === 2 ? 'Tầng trung' : 'Tầng sâu');
-      hudFishSub.textContent = `Ngày chăm: ${targetFish.careDays}/10 · ${depthLabel}`;
+      hudFishSub.textContent = `Ngày chăm: ${targetFish.careDays}/10 · Tự do bơi lội`;
       hudFishLvBadge.textContent = `${stage.size.toFixed(1)}px`;
 
       const pct = Math.min(100, Math.round((targetFish.careDays / 10) * 100));
