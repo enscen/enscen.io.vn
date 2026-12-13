@@ -791,11 +791,13 @@
 
     function buildAquariumSnapshot() {
       return {
-        v: 2,
+        v: 3,
         totalCareDays,
         todayFeedsCount,
         lastRealDateStr,
         lastFedTimestamp,
+        bubbleMode,
+        soundEnabled,
         fishes: fishes.map(f => ({
           id: f.id,
           name: f.name,
@@ -819,7 +821,14 @@
           })),
         shrimps: bottomCleaners
           .filter(c => c.type === 'shrimp')
-          .map(s => ({ totalEaten: s.totalEaten }))
+          .map(s => ({ totalEaten: s.totalEaten })),
+        wastes: wastes.slice(-80).map(w => ({
+          xRatio: Number((w.x / Math.max(1, width)).toFixed(3)),
+          yRatio: Number((w.y / Math.max(1, height)).toFixed(3)),
+          vy: Number((w.vy || 16).toFixed(2)),
+          settled: Boolean(w.settled),
+          char: w.char === '~' ? '~' : '·'
+        }))
       };
     }
 
@@ -831,6 +840,16 @@
       todayFeedsCount = Number(parsed.todayFeedsCount) || 0;
       lastRealDateStr = parsed.lastRealDateStr || getTodayDateString();
       lastFedTimestamp = Number(parsed.lastFedTimestamp) || Date.now();
+
+      if ([0, 1, 2].includes(parsed.bubbleMode)) {
+        bubbleMode = parsed.bubbleMode;
+        btnBubbles.classList.toggle('active', bubbleMode > 0);
+      }
+
+      if (typeof parsed.soundEnabled === 'boolean') {
+        soundEnabled = parsed.soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      }
 
       if (lastRealDateStr !== getTodayDateString()) {
         todayFeedsCount = 0;
@@ -860,8 +879,13 @@
         selectedFishId = fishes[0].id;
       }
 
-      if (Array.isArray(parsed.crabs) && parsed.crabs.length > 0) {
-        const preservedShrimps = bottomCleaners.filter(c => c.type === 'shrimp');
+      if (Array.isArray(parsed.crabs)) {
+        let preservedShrimps = bottomCleaners.filter(c => c.type === 'shrimp');
+        if (preservedShrimps.length === 0 && Array.isArray(parsed.shrimps)) {
+          preservedShrimps = parsed.shrimps.map((_, idx) =>
+            new BottomCleaner('shrimp', width * (0.25 + (idx % 3) * 0.25), 0)
+          );
+        }
         const loadedCrabs = parsed.crabs.map(cData => {
           const crab = new BottomCleaner('crab', (cData.xRatio ?? 0.5) * width, cData.ageDays ?? 0);
           crab.lastBreedDay = cData.lastBreedDay ?? -2;
@@ -879,6 +903,17 @@
           }
         });
       }
+
+      if (Array.isArray(parsed.wastes)) {
+        wastes = parsed.wastes.map(wData => ({
+          x: (wData.xRatio ?? 0.5) * width,
+          y: (wData.yRatio ?? 0.9) * height,
+          vy: Number(wData.vy) || 16,
+          settled: Boolean(wData.settled),
+          char: wData.char === '~' ? '~' : '·'
+        }));
+      }
+
       updateCareLabel();
       syncCustomizationUI();
     }
@@ -891,7 +926,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.fishes) && parsed.fishes.length > 0) {
             applyAquariumSnapshot(parsed);
-            return;
+            return Array.isArray(parsed.crabs);
           }
         }
       } catch (e) {
@@ -903,6 +938,7 @@
       lastRealDateStr = today;
       lastFedTimestamp = Date.now();
       updateCareLabel();
+      return false;
     }
 
     function registerDailyCare() {
@@ -1884,7 +1920,7 @@
 
     function initAquarium() {
       resizeCanvas();
-      loadAquariumState();
+      const hasSavedCrabs = loadAquariumState();
 
       if (fishes.length === 0) {
         const initialCount = 4;
@@ -1903,7 +1939,7 @@
         selectedFishId = fishes[0].id;
       }
 
-      if (bottomCleaners.length === 0) {
+      if (!hasSavedCrabs && bottomCleaners.length === 0) {
         // 7 tiny crabs with varied starting ages
         for (let i = 0; i < 7; i++) {
           bottomCleaners.push(new BottomCleaner('crab', width * (0.12 + i * 0.12), i % 3));
@@ -1982,6 +2018,7 @@
       const labels = ['Đã tắt sủi bọt', 'Sủi bọt dịu nhẹ', 'Sủi bọt tăng cường'];
       showToast(labels[bubbleMode]);
       if (bubbleMode > 0) spawnBubble(width * 0.5, height * 0.88, true);
+      saveAquariumState();
     });
 
     btnScoop.addEventListener('click', () => {
@@ -1995,6 +2032,9 @@
     });
 
     btnClear.addEventListener('click', () => {
+      if (!confirm('Bạn có chắc muốn đặt lại toàn bộ bể cá về ngày 0? Dữ liệu hiện tại sẽ bị xóa.')) {
+        return;
+      }
       localStorage.removeItem(STORAGE_KEY);
       totalCareDays = 0;
       todayFeedsCount = 0;
@@ -2018,6 +2058,7 @@
       } else {
         showToast('Đã tắt âm thanh');
       }
+      saveAquariumState();
     });
 
     btnMode.addEventListener('click', () => {
@@ -2107,6 +2148,12 @@
     });
 
     window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('pagehide', saveAquariumState);
+    window.addEventListener('beforeunload', saveAquariumState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveAquariumState();
+    });
+    setInterval(saveAquariumState, 10000);
 
     window.onload = function () {
       initAquarium();
